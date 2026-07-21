@@ -108,7 +108,22 @@ libtv login web
 ```
 
 The CLI installs to `~/.libtv/` (`libtv.exe` on Windows, `libtv` otherwise), which
-is exactly where the server looks for it. Restart the server after logging in.
+is exactly where the server looks for it.
+
+After logging in you must bind a **canvas/project** to the repo folder (otherwise
+generation fails with `缺少项目 / missing project`). Run this **from the repo root**:
+
+```bash
+# Reuse an existing canvas (list them and copy a uuid) ...
+libtv project list
+# ... or create a new one:
+libtv project create "BGM Generation"
+
+# Bind it — writes .libtv/project.json (account-specific, git-ignored):
+libtv project use <projectUuid>
+```
+
+Restart the server after logging in and binding the project.
 
 ## Project Structure
 
