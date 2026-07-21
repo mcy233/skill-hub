@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Hub · 技能库系统</title>
+<link rel="stylesheet" href="/shared.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>技能库<span class="gold">系统</span></h1>
+    <div class="sub">可独立运行 · 可被 WorkBuddy 调用 · 真实案例 + 交互试用</div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="env-bar" id="envBar"></div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterSkill('all',this)">全部</button>
+    <button class="filter-btn" onclick="filterSkill('ai-gen',this)">AI 生成</button>
+    <button class="filter-btn" onclick="filterSkill('image',this)">美术资源处理</button>
+    <button class="filter-btn" onclick="filterSkill('tool',this)">辅助工具</button>
+  </div>
+
+  <div class="grid" id="skillGrid"></div>
+
+  <div class="foot">
+    <p>Skill Hub · 独立运行于 localhost · API Keys 在后端 .env 保管</p>
+    <p style="margin-top:8px">技能定义来源：<code id="skillsDir"></code></p>
+  </div>
+</div>
+
+<script>
+const BADGE_CLASS = {'ai-gen':'b-gold','image':'b-blue','audio':'b-purple','tool':'b-coral'};
+const SKILL_PAGES = {
+  'generate-game-sfx': '/skill/sfx.html',
+  'generate-game-images': '/skill/images.html',
+  'generate-game-bgm': '/skill/bgm.html',
+  'sprite-generate': '/skill/sprite.html',
+  'convert-images-webp': '/skill/webp.html',
+  'geojson-to-svg-map': '/skill/geojson-map.html',
+};
+let allSkills = [];
+
+async function init() {
+  try {
+    const [skillsRes, envRes] = await Promise.all([
+      fetch('/api/skills').then(r => r.json()),
+      fetch('/api/env/status').then(r => r.json()),
+    ]);
+    allSkills = skillsRes.skills || [];
+    renderStats();
+    renderEnv(envRes);
+    renderSkills('all');
+  } catch (err) {
+    document.getElementById('skillGrid').innerHTML = `<div style="color:var(--red);grid-column:1/-1">加载失败：${err.message}<br><br>请确认 server.mjs 已启动且 .env 已配置。</div>`;
+  }
+}
+
+function renderStats() {
+  const cats = [...new Set(allSkills.map(s => s.category))];
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="num">${allSkills.length}</div><div class="lbl">个技能</div></div>
+    <div class="stat"><div class="num">${cats.length}</div><div class="lbl">个类别</div></div>
+    <div class="stat"><div class="num">100%</div><div class="lbl">可复用</div></div>
+  `;
+}
+
+function renderEnv(env) {
+  const pills = [
+    { ok: env.elevenlabs, label: 'ElevenLabs (SFX)' },
+    { ok: env.huiyun, label: '汇云图片API (12+模型)' },
+    { ok: env.libtv, label: 'LibTV (BGM)' },
+  ];
+  document.getElementById('envBar').innerHTML = pills.map(p => `
+    <div class="env-pill">
+      <span class="dot ${p.ok ? 'ok' : 'no'}"></span>
+      <span class="label">${p.label}</span>
+      <span style="color:${p.ok ? 'var(--green)' : 'var(--red)'};font-size:11px">${p.ok ? '已配置' : '未配置'}</span>
+    </div>
+  `).join('');
+}
+
+function renderSkills(filter) {
+  const skills = filter === 'all' ? allSkills : allSkills.filter(s => s.category === filter);
+  document.getElementById('skillGrid').innerHTML = skills.map(s => {
+    const page = SKILL_PAGES[s.name];
+    const href = page || '#';
+    const interactive = page ? `<div class="arrow">查看案例 →</div>` : '<div class="arrow" style="color:var(--muted)">即将上线</div>';
+    return `
+      <a class="card" href="${href}" data-cat="${s.category}">
+        <span class="badge ${BADGE_CLASS[s.category] || 'b-blue'}">${s.label}</span>
+        <h2>${s.name.replace(/-/g, '-').replace(/(\w+)$/, '<span class="accent">$1</span>')}</h2>
+        <div class="desc">${s.desc}</div>
+        <div class="meta">${s.tags.map(t => `<span>${t}</span>`).join('')}</div>
+        ${interactive}
+      </a>
+    `;
+  }).join('');
+}
+
+function filterSkill(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSkills(cat);
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+templates:
+  ui_tick:
+    base: 'Very short UI feedback sound. {{description}}
+
+      About {{duration}}s. Tight envelope, no music tail.
+
+      '
+    category: ui
+    default_duration: 0.1
+  ui_click:
+    base: 'Short UI interaction sound for a modern esports UI.
+
+      {{description}} Duration about {{duration}}s. No music, no voice.
+
+      '
+    category: ui
+    default_duration: 0.3
+  ui_transition:
+    base: 'UI transition whoosh for a game interface. {{description}}
+
+      About {{duration}}s. No music loop.
+
+      '
+    category: ui
+    default_duration: 0.5
+  combat_impact:
+    base: 'Combat / tactical impact sound in a MOBA esports context.
+
+      {{description}} About {{duration}}s. Wide stereo.
+
+      '
+    category: combat
+    default_duration: 0.5
+  progression_reward:
+    base: 'Reward or progression feedback in a collectible character
+
+      card game UI. {{description}} About {{duration}}s.
+
+      '
+    category: progression
+    default_duration: 1.0
+slots:
+  ban:
+    type: combat_impact
+    style: gamma
+    description: Heavy metallic chain-breaking thud plus deep sub-bass hit. Decisive ceremonial lockout of an enemy hero in
+      a MOBA esports draft. Dark, final, slightly ominous. Short metallic rattle on top.
+    duration: 0.6
+  pick:
+    type: ui_click
+    style: gamma
+    description: Decisive champion lock-in sound, directly referencing the League of Legends champion select confirm and Honor
+      of Kings (王者荣耀) hero lock-in sound. A metallic clang at the start with a quick upward pitched seal, short crystalline
+      tail, ceremonial and committed ritual snap. Not a small UI tick — this is a big meaningful commit.
+    duration: 0.45
+  coin:
+    type: progression_reward
+    style: gamma
+    description: Reward notification ping like the League of Legends post- game BE / RP / blue essence gain, or Honor of Kings
+      (王者荣耀) gold / gem pickup in the main lobby. A clean cold metallic ding with a very short crystalline decay, subtle blue-tone
+      digital sparkle. Feels like in-game currency landing in the wallet. No fairytale clatter, no warm bells.
+    duration: 0.5
+  level_up:
+    type: progression_reward
+    style: gamma
+    description: Level up fanfare, referencing the in-game level up sound of League of Legends (on champion level up) and
+      the player level up sound of Honor of Kings (王者荣耀) main menu. A rising bell arpeggio with a sub-bass thump at the start,
+      layered synth brass climbing up two steps, clean bright crystalline top release. Empowering and ceremonial. No choir,
+      no orchestral strings, no fantasy harp.
+    duration: 1.6
+  star_up:
+    type: progression_reward
+    style: gamma
+    description: Star rarity upgrade stinger. Ascending cold metallic bell cluster in three rising steps, blue-toned digital
+      sparkle, final bright synth hit. Ceremonial, precious, broadcast- luxurious. Bigger than level_up.
+    duration: 2.0
+  click:
+    type: ui_tick
+    style: gamma
+    description: Very short bright button click. Cold metallic tick with a sharp digital transient. Like pressing a menu item
+      in the LoL client. No reverb tail, crisp and immediate.
+    duration: 0.12
+  hover:
+    type: ui_tick
+    style: gamma
+    description: Very quiet and quick hover sweep. Subtle cold metallic brush, softer and darker than click, barely noticeable
+      but precise. Used when pointer passes over a card or tab.
+    duration: 0.08
+  confirm:
+    type: ui_click
+    style: gamma
+    description: Two-tone rising confirmation with cold metallic digital transient at start and a bright synthetic tail. Feels
+      like committing a decision in an esports interface.
+    duration: 0.35
+  cancel:
+    type: ui_click
+    style: gamma
+    description: Descending two-tone cancel with a short low-mid noise sweep. Cold digital, slightly deflated but clean. Not
+      harsh, not buzzy. Used for back / close actions.
+    duration: 0.35
+  navigate:
+    type: ui_transition
+    style: gamma
+    description: Page / tab switch sound, directly referencing the League of Legends client tab navigation and the Honor of
+      Kings (王者荣耀) main menu page switch. A quick cold blue digital whoosh with subtle granular noise, thin metallic high-end
+      presence, almost no low frequency. Tech, clean, broadcast-style, not cinematic. Very short — just a feedback for page
+      change.
+    duration: 0.4
+  toast:
+    type: ui_tick
+    style: gamma
+    description: Glass-on-metal light impact for a toast / notification popping in. Bright crisp tick with a short blue shimmer
+      tail. Short and classy.
+    duration: 0.15
+  modal_open:
+    type: ui_transition
+    style: gamma
+    description: UI modal / dialog opening sound, referencing the League of Legends client popup window opening and the Honor
+      of Kings (王者荣耀) interface overlay panel. A soft digital pop at the start with a thin bright sweep, tiny blue shimmer
+      landing, polished and quick. Not cinematic, no heavy low-end whoosh. Feels like a UI panel sliding in on screen.
+    duration: 0.5
+  modal_close:
+    type: ui_transition
+    style: gamma
+    description: UI modal / dialog closing sound, referencing the League of Legends client popup dismiss and the Honor of
+      Kings (王者荣耀) interface panel close. A quick digital retract with a thin fading sweep, subtle cold click at the start,
+      clean and decisive. No heavy low-end thump. Feels like a UI panel collapsing back.
+    duration: 0.35
+  battle-start:
+    type: combat_impact
+    style: beta
+    description: Modern MOBA esports match start stinger, heavy sub bass impact, cold metallic digital drum hits, rising synthetic
+      brass, intense arena energy, about 1.5 seconds, no voice, no music loop.
+    duration: 1.5
+  card-flip:
+    type: progression_reward
+    style: beta
+    description: Soft tactical card reveal sound, matte paper card flip with a muted low-mid digital landing, smooth and rounded,
+      premium but calm esports UI texture, about 0.4 seconds, no crisp snap, no metallic shimmer, no sparkle, no bright top
+      end, no sharp transient, no piercing high frequencies, no voice, no music.
+    duration: 1.5
+  victory-sting:
+    type: progression_reward
+    style: beta
+    description: Triumphant esports victory sting, powerful synthetic brass rise, bright crystalline top end, deep bass hit,
+      arena celebration energy, about 2.5 seconds, no voice, no long music loop.
+    duration: 1.5
+  defeat-sting:
+    type: combat_impact
+    style: beta
+    description: Professional esports defeat sting, controlled descending electronic brass, low digital resonance, somber
+      but not harsh, clean ending with slight hope, about 2 seconds, no voice.
+    duration: 1.5
+  crowd-cheer:
+    type: progression_reward
+    style: beta
+    description: Short esports arena crowd cheer burst, processed stadium audience roar, bright celebration energy, broadcast
+      quality, punchy and clean, about 3 seconds, no announcer voice.
+    duration: 1.5
+  modal-open:
+    type: ui_transition
+    style: beta
+    description: 'Modal open sound: soft digital pop with a thin bright sweep and tiny blue shimmer landing, modern esports
+      UI, about 0.4 seconds, no voice.'
+    duration: 1.5
+  modal-close:
+    type: ui_transition
+    style: beta
+    description: 'Modal close sound: quick digital retract with a subtle cold click and fading sweep, modern esports UI, about
+      0.4 seconds, no voice.'
+    duration: 1.5
+  kill:
+    type: combat_impact
+    style: beta
+    description: MOBA elimination confirmation sound, sharp metallic digital impact, fast upward accent, clean esports broadcast
+      style, powerful but short, about 0.35 seconds, no voice.
+    duration: 1.5
+  tower:
+    type: combat_impact
+    style: gamma
+    description: MOBA tower destruction sound, heavy digital stone collapse, deep bass impact, metallic debris, satisfying
+      objective destroyed feedback, about 0.8 seconds, no voice, no music.
+    duration: 1.5
+  objective:
+    type: combat_impact
+    style: beta
+    description: Major MOBA neutral boss objective secured sound, ancient dragon or tyrant defeated, huge deep bass impact
+      followed by a short victorious team-resource pulse, subtle monster roar texture dissolving into a powerful digital arena
+      hit, clear strategic milestone feedback, about 0.8 seconds, no announcer voice, no music loop.
+    duration: 1.5
+  explore-enter:
+    type: ui_transition
+    style: beta
+    description: City exploration node enter sound for an esports management game, soft warm travel whoosh with a rounded
+      low-mid swell and gentle cloth-like movement, optimistic and comfortable, about 0.6 seconds, no shimmer, no crystalline
+      rise, no metallic texture, no bright top end, no sharp transient, no piercing high frequencies, no voice.
+    duration: 1.5
+  level-up:
+    type: ui_transition
+    style: beta
+    description: Esports RPG level up fanfare, rising metallic bell arpeggio, sub bass thump, layered synthetic brass climb,
+      bright crystalline release, about 1.4 seconds, no voice.
+    duration: 1.5
+  star-up:
+    type: combat_impact
+    style: beta
+    description: Star rarity upgrade stinger, three ascending cold metallic bell clusters, blue digital sparkle, final bright
+      synthetic hit, luxurious esports broadcast feel, about 1.8 seconds, no voice.
+    duration: 1.5
+  sr-reveal:
+    type: combat_impact
+    style: beta
+    description: Rare card reveal sound for a premium collectible esports UI, soft blue-purple aura bloom with a warm low-mid
+      reveal pulse and smooth rounded landing, elegant but not flashy, about 1 second, no crystal shimmer, no glass sparkle,
+      no sharp impact, no metallic ring, no bright top end, no piercing high frequencies, no voice.
+    duration: 1.5
+  ssr-reveal:
+    type: combat_impact
+    style: beta
+    description: Legendary card reveal sound, golden esports reward burst with deep bass, bright synth brass, and sparkling
+      metallic tail, about 2 seconds, no voice.
+    duration: 1.5
+  card-play:
+    type: progression_reward
+    style: beta
+    description: Tactical card play sound, crisp card slap with a short digital vortex, cold metallic accent, decisive esports
+      strategy feedback, about 0.3 seconds, no voice, no music.
+    duration: 1.5
+  counter-win:
+    type: combat_impact
+    style: beta
+    description: Counter win sound, short confident tactical success pulse with warm low-mid impact and a rounded upward lift,
+      satisfying esports strategy feedback, about 0.45 seconds, no metallic synth hit, no sparkle, no bright top end, no sharp
+      transient, no piercing high frequencies, no voice.
+    duration: 1.5
+  counter-lose:
+    type: combat_impact
+    style: gamma
+    description: Counter lose sound, low hollow digital thud with a short downward sweep, about 0.45 seconds, no voice.
+    duration: 1.5
+  postcard-unlock:
+    type: progression_reward
+    style: beta
+    description: Postcard unlock sound, camera shutter blended with a bright digital flash, light crystalline sparkle, warm
+      travel memory feeling within a modern esports UI, about 0.5 seconds, no voice.
+    duration: 1.5
+  fan-correct:
+    type: progression_reward
+    style: beta
+    description: Fan quiz correct sound, small bright esports crowd cheer with a positive digital chime, about 0.4 seconds,
+      no voice.
+    duration: 1.5
+  fan-wrong:
+    type: ui_click
+    style: alpha
+    description: Fan quiz wrong sound, soft descending digital cue, polite and not harsh, about 0.4 seconds, no voice.
+    duration: 1.5
+  qte-tap:
+    type: combat_impact
+    style: gamma
+    description: QTE tap sound, ultra short precise digital beep, about 0.05 seconds, no voice.
+    duration: 1.5
+  qte-perfect:
+    type: progression_reward
+    style: beta
+    description: QTE perfect sound, three very short soft rounded success pulses with warm low-mid tone and gentle upward
+      timing feel, precise but comfortable esports feedback, about 0.3 seconds, no bright ping, no crystalline tone, no beep,
+      no chime, no metallic texture, no sharp transient, no piercing high frequencies, no voice.
+    duration: 1.5
+  discard:
+    type: progression_reward
+    style: beta
+    description: Card discard sound, short muted digital flick with a small downward metallic tick, clean and understated
+      esports UI feedback, about 0.15 seconds, no voice.
+    duration: 1.5
+  r-reveal:
+    type: combat_impact
+    style: beta
+    description: Common card reveal sound, simple soft rounded card pop with a muted low-mid landing, modest reward feedback
+      for a modern esports collectible UI, about 0.5 seconds, no metallic sparkle, no glass shimmer, no bright top end, no
+      sharp pop, no piercing high frequencies, no voice.
+    duration: 1.5
+  ten-pull-start:
+    type: ui_transition
+    style: beta
+    description: Ten pull gacha start sound, rapid sequence of digital card ticks building into a short rising energy sweep,
+      exciting but clean esports reward style, about 1.2 seconds, no voice.
+    duration: 1.5
+  ticket:
+    type: progression_reward
+    style: beta
+    description: Recruit ticket reward sound, soft matte paper voucher flutter with a warm low-mid reward pulse, premium esports
+      shop feedback but gentle and rounded, about 0.45 seconds, no crisp paper snap, no metallic chime, no bright top end,
+      no sparkle, no sharp transient, no piercing high frequencies, no voice.
+    duration: 1.5
+  milestone:
+    type: progression_reward
+    style: beta
+    description: Season milestone achievement sound, elegant crystal bells with a confident synthetic brass accent, prestigious
+      esports management reward, about 1.2 seconds, no voice.
+    duration: 1.5
+  battle:
+    type: combat_impact
+    style: beta
+    description: Intense modern MOBA esports battle background music, driving electronic percussion, hybrid synth brass, arena
+      tension, 120 BPM, seamless loop, about 60 seconds, instrumental, no vocals.
+    duration: 1.5
+  bp:
+    type: combat_impact
+    style: beta
+    description: Strategic MOBA draft background music, slow heartbeat sub bass, ticking digital tension, cold synthetic pads,
+      esports pre match pressure, 70 BPM, seamless loop, about 60 seconds, instrumental, no vocals.
+    duration: 1.5
+  home:
+    type: progression_reward
+    style: beta
+    description: Warm esports team headquarters background music, calm electronic lounge groove, soft synth pads, subtle pluck
+      rhythm, optimistic management game mood, 90 BPM, seamless loop, about 60 seconds, instrumental, no vocals.
+    duration: 1.5
+  explore:
+    type: progression_reward
+    style: beta
+    description: City exploration background music for an esports management game, gentle electronic travel theme, warm pads,
+      light percussion, subtle Chinese urban texture, seamless loop, about 60 seconds, instrumental, no vocals.
+    duration: 1.5
+  menu:
+    type: progression_reward
+    style: beta
+    description: Main menu background music for a modern KPL esports management game, cinematic electronic opening, confident
+      synth brass, polished broadcast identity, seamless loop, about 60 seconds, instrumental, no vocals.
+    duration: 1.5
+  victory:
+    type: progression_reward
+    style: beta
+    description: Victory short music cue, triumphant esports electronic brass and bright synth lift, about 5 seconds, instrumental,
+      no vocals.
+    duration: 1.5
+  defeat:
+    type: combat_impact
+    style: beta
+    description: Defeat short music cue, controlled somber electronic ending with hopeful final note, about 5 seconds, instrumental,
+      no vocals.
+    duration: 1.5
+  recruit:
+    type: progression_reward
+    style: beta
+    description: Recruit and gacha screen background music, mysterious premium esports lounge atmosphere, soft pulsing synths,
+      crystalline reward texture, seamless loop, about 60 seconds, instrumental, no vocals.
+    duration: 1.5
+  arena-hum:
+    type: combat_impact
+    style: beta
+    description: Seamless esports arena ambience loop, low crowd murmur, distant stadium air, subtle electronic venue hum,
+      very low intensity, about 45 seconds, no announcer voice, no music.
+    duration: 1.5
+  crowd-cheer-ambient:
+    type: combat_impact
+    style: beta
+    description: Loopable esports crowd atmosphere, steady audience excitement, distant cheers and applause, processed broadcast
+      stadium space, about 45 seconds, no announcer voice, no music.
+    duration: 1.5
+  city-ambient:
+    type: progression_reward
+    style: beta
+    description: Seamless modern city exploration ambience, distant urban crowd, soft traffic hum, light wind, subtle digital
+      polish for an esports game, about 45 seconds, no voices in foreground, no music.
+    duration: 1.5
+  base-ambient:
+    type: progression_reward
+    style: beta
+    description: Seamless esports team base ambience, quiet computer room hum, subtle keyboard clicks, distant muffled training
+      room energy, low intensity, about 45 seconds, no clear speech, no music.
+    duration: 1.5

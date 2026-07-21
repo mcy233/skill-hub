@@ -1,0 +1,10 @@
+.env
+cache/
+mastered/
+master_index.json
+audition.html
+picks.json
+__pycache__/
+*.pyc
+.audition.log
+.audition.err

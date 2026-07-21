@@ -1,0 +1,197 @@
+# =================================================================
+# Prompts & Slots 清单
+#   templates: 每种 SFX 类型的 prompt 骨架
+#   slots    : 具体要生成的音效
+# =================================================================
+
+# ------------------------------------------------------------
+# 模板骨架
+# ------------------------------------------------------------
+templates:
+
+  ui_tick:
+    # 非常短的 UI 音（click / hover / toast），重冲击、轻尾巴
+    base: |
+      Very short UI feedback sound. {{description}}
+      About {{duration}}s. Tight envelope, no music tail.
+    category: ui
+    default_duration: 0.1
+
+  ui_click:
+    # 常规 UI 点击 / 确认 / 取消（0.2-0.5s）
+    base: |
+      Short UI interaction sound for a modern esports UI.
+      {{description}} Duration about {{duration}}s. No music, no voice.
+    category: ui
+    default_duration: 0.3
+
+  ui_transition:
+    # 场景切换 / 弹窗（0.4-0.8s）
+    base: |
+      UI transition whoosh for a game interface. {{description}}
+      About {{duration}}s. No music loop.
+    category: ui
+    default_duration: 0.5
+
+  combat_impact:
+    base: |
+      Combat / tactical impact sound in a MOBA esports context.
+      {{description}} About {{duration}}s. Wide stereo.
+    category: combat
+    default_duration: 0.5
+
+  progression_reward:
+    base: |
+      Reward or progression feedback in a collectible character
+      card game UI. {{description}} About {{duration}}s.
+    category: progression
+    default_duration: 1.0
+
+# ------------------------------------------------------------
+# Slots —— 全部 γ LoL-Esports 风格（UI + 战斗 + 养成）
+# ------------------------------------------------------------
+slots:
+
+  # ═══════════ BP 阶段 ═══════════
+
+  ban:
+    type: combat_impact
+    style: gamma
+    description: >-
+      Heavy metallic chain-breaking thud plus deep sub-bass hit.
+      Decisive ceremonial lockout of an enemy hero in a MOBA
+      esports draft. Dark, final, slightly ominous. Short metallic
+      rattle on top.
+    duration: 0.6
+
+  pick:
+    type: ui_click
+    style: gamma
+    description: >-
+      Decisive champion lock-in sound, directly referencing the
+      League of Legends champion select confirm and Honor of Kings
+      (王者荣耀) hero lock-in sound. A metallic clang at the start
+      with a quick upward pitched seal, short crystalline tail,
+      ceremonial and committed ritual snap. Not a small UI tick —
+      this is a big meaningful commit.
+    duration: 0.45
+
+  # ═══════════ 养成 / 奖励 ═══════════
+
+  coin:
+    type: progression_reward
+    style: gamma
+    description: >-
+      Reward notification ping like the League of Legends post-
+      game BE / RP / blue essence gain, or Honor of Kings (王者荣耀)
+      gold / gem pickup in the main lobby. A clean cold metallic
+      ding with a very short crystalline decay, subtle blue-tone
+      digital sparkle. Feels like in-game currency landing in the
+      wallet. No fairytale clatter, no warm bells.
+    duration: 0.5
+
+  level_up:
+    type: progression_reward
+    style: gamma
+    description: >-
+      Level up fanfare, referencing the in-game level up sound of
+      League of Legends (on champion level up) and the player level
+      up sound of Honor of Kings (王者荣耀) main menu. A rising bell
+      arpeggio with a sub-bass thump at the start, layered synth
+      brass climbing up two steps, clean bright crystalline top
+      release. Empowering and ceremonial. No choir, no orchestral
+      strings, no fantasy harp.
+    duration: 1.6
+
+  star_up:
+    type: progression_reward
+    style: gamma
+    description: >-
+      Star rarity upgrade stinger. Ascending cold metallic bell
+      cluster in three rising steps, blue-toned digital sparkle,
+      final bright synth hit. Ceremonial, precious, broadcast-
+      luxurious. Bigger than level_up.
+    duration: 2.0
+
+  # ═══════════ UI 交互高频 ═══════════
+
+  click:
+    type: ui_tick
+    style: gamma
+    description: >-
+      Very short bright button click. Cold metallic tick with a
+      sharp digital transient. Like pressing a menu item in the
+      LoL client. No reverb tail, crisp and immediate.
+    duration: 0.12
+
+  hover:
+    type: ui_tick
+    style: gamma
+    description: >-
+      Very quiet and quick hover sweep. Subtle cold metallic
+      brush, softer and darker than click, barely noticeable but
+      precise. Used when pointer passes over a card or tab.
+    duration: 0.08
+
+  confirm:
+    type: ui_click
+    style: gamma
+    description: >-
+      Two-tone rising confirmation with cold metallic digital
+      transient at start and a bright synthetic tail. Feels like
+      committing a decision in an esports interface.
+    duration: 0.35
+
+  cancel:
+    type: ui_click
+    style: gamma
+    description: >-
+      Descending two-tone cancel with a short low-mid noise sweep.
+      Cold digital, slightly deflated but clean. Not harsh, not
+      buzzy. Used for back / close actions.
+    duration: 0.35
+
+  navigate:
+    type: ui_transition
+    style: gamma
+    description: >-
+      Page / tab switch sound, directly referencing the League of
+      Legends client tab navigation and the Honor of Kings (王者荣耀)
+      main menu page switch. A quick cold blue digital whoosh with
+      subtle granular noise, thin metallic high-end presence,
+      almost no low frequency. Tech, clean, broadcast-style, not
+      cinematic. Very short — just a feedback for page change.
+    duration: 0.4
+
+  toast:
+    type: ui_tick
+    style: gamma
+    description: >-
+      Glass-on-metal light impact for a toast / notification
+      popping in. Bright crisp tick with a short blue shimmer
+      tail. Short and classy.
+    duration: 0.15
+
+  modal_open:
+    type: ui_transition
+    style: gamma
+    description: >-
+      UI modal / dialog opening sound, referencing the League of
+      Legends client popup window opening and the Honor of Kings
+      (王者荣耀) interface overlay panel. A soft digital pop at the
+      start with a thin bright sweep, tiny blue shimmer landing,
+      polished and quick. Not cinematic, no heavy low-end whoosh.
+      Feels like a UI panel sliding in on screen.
+    duration: 0.5
+
+  modal_close:
+    type: ui_transition
+    style: gamma
+    description: >-
+      UI modal / dialog closing sound, referencing the League of
+      Legends client popup dismiss and the Honor of Kings (王者荣耀)
+      interface panel close. A quick digital retract with a thin
+      fading sweep, subtle cold click at the start, clean and
+      decisive. No heavy low-end thump. Feels like a UI panel
+      collapsing back.
+    duration: 0.35

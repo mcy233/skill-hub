@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>geojson-to-svg-map · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+.map-preview{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin:16px 0;text-align:center}
+.map-preview img{max-width:100%;border-radius:8px}
+.city-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.city-table th,.city-table td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.city-table th{background:var(--surface2);color:var(--blue)}
+.city-table code{font-size:12px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.stat-card .num{font-size:24px;font-weight:600;color:var(--gold)}
+.stat-card .lbl{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:20px">
+    <span class="badge b-green">地图可视化</span>
+    <h1 style="font-size:24px;font-weight:600;margin-top:10px">geojson-to-svg-<span class="gold">map</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:13px">从任意 GeoJSON 生成 SVG 地图 · 自动投影 · 标记坐标 · 聚类检测</div>
+  </div>
+
+  <h2 style="color:var(--blue)">真实产出：项目中的中国地图</h2>
+  <p style="color:var(--muted);font-size:13px">以下 SVG 由 generate_map.py 从 DataV GeoJSON 生成，直接内嵌在游戏 UI 中使用。</p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">144 KB</div><div class="lbl">SVG 文件体积</div></div>
+    <div class="stat-card"><div class="num">34</div><div class="lbl">省份自动着色</div></div>
+    <div class="stat-card"><div class="num">16</div><div class="lbl">城市标记点</div></div>
+  </div>
+  <div class="map-preview">
+    <img src="/api/assets/ui/china-map.svg" alt="中国地图 SVG" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <div style="display:none;color:var(--muted)">SVG 加载失败</div>
+  </div>
+
+  <h2 style="color:var(--blue)">城市标记坐标（真实输出）</h2>
+  <p style="color:var(--muted);font-size:13px">脚本自动计算每个城市的百分比坐标，用于游戏内 CSS 定位战队标记。</p>
+  <table class="city-table">
+    <tr><th>城市</th><th>经度</th><th>纬度</th><th>X%</th><th>Y%</th></tr>
+    <tr><td>北京</td><td>116.4</td><td>39.9</td><td><code>62.3</code></td><td><code>29.8</code></td></tr>
+    <tr><td>上海</td><td>121.5</td><td>31.2</td><td><code>70.1</code></td><td><code>42.1</code></td></tr>
+    <tr><td>成都</td><td>104.1</td><td>30.6</td><td><code>46.6</code></td><td><code>43.4</code></td></tr>
+    <tr><td>广州</td><td>113.3</td><td>23.1</td><td><code>60.1</td><td><code>56.6</code></td></tr>
+    <tr><td>西安</td><td>108.9</td><td>34.3</td><td><code>53.4</code></td><td><code>36.7</code></td></tr>
+  </table>
+  <p style="color:var(--muted);font-size:12px">聚类检测会自动发现距离&lt;4%的相近城市（如苏州/无锡），提示需手动偏移。</p>
+
+  <h2 style="color:var(--blue)">支持任意 GeoJSON 源</h2>
+  <table class="city-table">
+    <tr><th>地区</th><th>坐标范围</th><th>GeoJSON 源</th></tr>
+    <tr><td>中国省份</td><td>lon [73,136] lat [17,55]</td><td>DataV 阿里云</td></tr>
+    <tr><td>美国州</td><td>lon [-125,-66] lat [24,50]</td><td>eric.clst.org</td></tr>
+    <tr><td>世界国家</td><td>lon [-180,180] lat [-85,85]</td><td>Natural Earth</td></tr>
+  </table>
+
+  <h2 style="color:var(--blue)">快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target myapp/tools/geojson-map
+cp config.example.yml config.yml  # 配置 GeoJSON 源 + 坐标范围 + 标记点
+pip install -r requirements.txt
+
+python scripts/generate_map.py                    # 生成 SVG
+python scripts/generate_map.py --markers-only     # 只输出标记坐标</code></pre>
+
+  <div class="foot">数据源：DataV GeoJSON · SVG 路径：resources/ui/china-map.svg · 语言：Python</div>
+</div>
+</body>
+</html>

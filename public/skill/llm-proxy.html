@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>llm-proxy-server · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+.api-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.api-table th,.api-table td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.api-table th{background:var(--surface2);color:var(--blue)}
+.api-table code{font-size:12px}
+.flow-diagram{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;justify-content:center}
+.flow-box{background:var(--surface2);border:1px solid var(--blue);padding:12px 18px;border-radius:8px;font-size:13px;text-align:center;min-width:100px}
+.flow-arrow{color:var(--muted);font-size:20px}
+.chat-demo{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin:16px 0}
+.chat-msg{padding:8px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;max-width:80%}
+.chat-user{background:var(--surface2);margin-left:auto;text-align:right}
+.chat-bot{background:rgba(78,168,222,0.1);border:1px solid var(--blue)}
+.chat-input{display:flex;gap:8px;margin-top:12px}
+.chat-input input{flex:1;background:#0a0f19;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px;font-size:13px}
+.env-status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:20px">
+    <span class="badge b-coral">AI 服务</span>
+    <h1 style="font-size:24px;font-weight:600;margin-top:10px">llm-proxy-<span class="gold">server</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:13px">通用 LLM API 代理 · 密钥服务端保管 · 端点可配 · OpenAI 兼容</div>
+  </div>
+
+  <h2 style="color:var(--blue)">架构原理</h2>
+  <div class="flow-diagram">
+    <div class="flow-box">客户端<br><small>游戏/AI教练</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">代理服务器<br><small>验证密码+转发</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">上游 LLM<br><small>OpenAI兼容</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">返回响应</div>
+  </div>
+  <p style="color:var(--muted);font-size:13px;text-align:center">API Key 只在服务端 .env 中，客户端永远接触不到</p>
+
+  <h2 style="color:var(--blue)">API 端点</h2>
+  <table class="api-table">
+    <tr><th>方法</th><th>路径</th><th>功能</th></tr>
+    <tr><td>GET</td><td><code>&lt;prefix&gt;/health</code></td><td>健康检查，返回配置状态</td></tr>
+    <tr><td>POST</td><td><code>&lt;prefix&gt;/unlock</code></td><td>验证代理密码</td></tr>
+    <tr><td>POST</td><td><code>&lt;prefix&gt;</code></td><td>代理转发聊天请求</td></tr>
+    <tr><td>GET</td><td><code>&lt;prefix&gt;/models</code></td><td>列出可用模型</td></tr>
+  </table>
+  <p style="color:var(--muted);font-size:12px">前缀通过 <code>API_PREFIX</code> 配置（默认 <code>/api/llm</code>）</p>
+
+  <h2 style="color:var(--blue)">项目中的实际应用</h2>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin:12px 0">
+    <p style="font-size:13px">本游戏项目的 <code>server.js</code> 中内置了 LLM 代理（路径 <code>/api/ai-coach</code>），用于 AI 教练功能：</p>
+    <ul style="font-size:13px;color:var(--muted);margin-left:20px;line-height:2">
+      <li>客户端发送 BP 建议/战术分析请求 → 代理转发到 DeepSeek API</li>
+      <li>API Key 在服务端 <code>.env</code> 中，客户端只调 <code>/api/ai-coach</code></li>
+      <li>可选密码门控，防止未授权调用</li>
+    </ul>
+  </div>
+
+  <h2 style="color:var(--blue)">快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target myapp/tools/llm-proxy
+cp .env.example .env  # 填入 LLM_API_URL / LLM_API_KEY / LLM_MODEL
+
+node scripts/llm-proxy-server.mjs                  # 启动
+node scripts/llm-proxy-server.mjs --port 8080      # 指定端口
+node scripts/llm-proxy-server.mjs --static ../     # 同时托管前端</code></pre>
+
+  <h2 style="color:var(--blue)">客户端调用示例</h2>
+  <pre><code>fetch('/api/llm', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'x-proxy-password': 'your-password'
+  },
+  body: JSON.stringify({
+    messages: [{ role: 'user', content: '推荐一个BP阵容' }]
+  })
+})</code></pre>
+
+  <div class="foot">技能路径：skills/llm-proxy-server/ · 依赖：Node.js 18+ · 语言：JavaScript</div>
+</div>
+</body>
+</html>

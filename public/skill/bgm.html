@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-game-bgm · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+.bgm-list{display:grid;gap:16px}
+.bgm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:border-color .2s}
+.bgm-card:hover{border-color:var(--blue)}
+.bgm-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bgm-id{font-family:Consolas,monospace;font-size:15px;font-weight:500}
+.tag{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.tag-loop{background:rgba(93,202,165,0.15);color:var(--green)}
+.tag-sting{background:rgba(168,85,247,0.15);color:var(--purple)}
+.bgm-prompt{background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;font-family:Consolas,monospace}
+audio{height:36px;flex:1}
+.bgm-meta{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
+.gen-section{background:var(--surface);border:1px solid var(--purple);border-radius:var(--radius);padding:24px;margin:32px 0}
+.gen-form{display:grid;gap:16px;margin-top:16px}
+.gen-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gen-row label{color:var(--muted);font-size:13px;min-width:100px}
+.gen-row input[type="text"]{flex:1;min-width:300px;background:#0a0f19;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:13px;font-family:Consolas,monospace}
+.gen-row select{background:#0a0f19;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:13px}
+.gen-result{margin-top:20px;padding:16px;background:#0a0f19;border:1px solid var(--border);border-radius:8px;display:none}
+.gen-result.show{display:block}
+.gen-result audio{width:100%;max-width:none;height:40px;margin-top:8px}
+.gen-status{color:var(--gold);font-size:13px;min-height:20px}
+.gen-error{color:var(--red);font-size:13px;margin-top:8px}
+.env-warn{background:rgba(255,123,123,0.08);border:1px solid var(--red);border-radius:8px;padding:12px;color:var(--red);font-size:13px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:28px">
+    <span class="badge b-purple">音乐生成 · 真实案例 + 交互试用</span>
+    <h1 style="font-size:26px;font-weight:600;margin-top:12px">generate-game-<span class="gold">bgm</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:14px">LibTV CLI (Mureka V8) 生成 BGM + FFmpeg 后处理</div>
+  </div>
+
+  <div class="gen-section">
+    <h2 style="color:var(--blue)">交互试用：输入 Prompt → 生成 BGM</h2>
+    <p style="color:var(--muted);font-size:13px">输入音乐描述，点击生成，后端调用 LibTV CLI (Mureka V8) 生成纯乐器 BGM。生成过程约 30-60 秒，请耐心等待。</p>
+    <div id="envWarn"></div>
+    <div class="gen-form">
+      <div class="gen-row">
+        <label>Prompt</label>
+        <input type="text" id="genPrompt" placeholder="Warm esports home theme, synth pads, 90 BPM, 30 seconds, no vocals" value="Warm esports home theme, synth pads, 90 BPM, uplifting but calm, 30 seconds, seamless loop, no vocals">
+      </div>
+      <div class="gen-row">
+        <label>模型</label>
+        <select id="genModel">
+          <option value="Mureka V8">Mureka V8（推荐，纯乐器）</option>
+        </select>
+        <button class="btn primary" id="genBtn" onclick="generateBgm()">生成 BGM</button>
+        <span class="gen-status" id="genStatus"></span>
+      </div>
+    </div>
+    <div class="gen-result" id="genResult">
+      <div style="color:var(--green);font-size:13px;font-weight:500">✓ 生成成功</div>
+      <div id="genPromptDisplay" style="color:var(--muted);font-size:12px;margin-top:4px;font-family:Consolas,monospace"></div>
+      <audio id="genAudio" controls></audio>
+      <div style="margin-top:8px"><a class="btn" id="genDownload" download="generated-bgm.mp3">下载 MP3</a></div>
+    </div>
+    <div class="gen-error" id="genError"></div>
+  </div>
+
+  <h2 style="color:var(--blue)">生成历史（本地保存）</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">通过交互生成区创建的 BGM 会自动下载到本地，可随时试听和下载。</p>
+  <div class="bgm-list" id="genHistory"><div style="color:var(--muted);text-align:center;padding:20px">加载中...</div></div>
+
+  <h2 style="color:var(--blue)">真实案例：Prompt → 已生成 BGM</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">数据来自 BGM prompts.yml，音频来自 resources/audio/bgm/（原始生成工具：LibTV）</p>
+
+  <div class="bgm-list" id="bgmList"><div style="color:var(--muted);text-align:center;padding:40px">加载中...</div></div>
+
+  <div class="foot">数据来源：skills/generate-game-bgm/assets/bgm-pipeline-template/prompts.yml · 音频来源：resources/audio/bgm/ · 生成工具：LibTV CLI (Mureka V8)</div>
+</div>
+<script>
+async function init(){
+  try{
+    const env=await fetch('/api/env/status').then(r=>r.json());
+    if(!env.libtv){
+      document.getElementById('envWarn').innerHTML='⚠️ LibTV CLI 未安装或未登录。请安装 libtv CLI 并执行 libtv login web 后重启服务。';
+      document.getElementById('genBtn').disabled=true;
+    }
+  }catch{}
+
+  loadHistory();
+  loadCases();
+}
+
+async function loadHistory(){
+  try{
+    const data=await fetch('/api/generated/bgm').then(r=>r.json());
+    const items=data.items||[];
+    if(!items.length){
+      document.getElementById('genHistory').innerHTML='<div style="color:var(--muted);text-align:center;padding:20px">还没有生成过 BGM，在上方输入 prompt 试试吧</div>';
+      return;
+    }
+    document.getElementById('genHistory').innerHTML=items.map(d=>{
+      const date=new Date(d.ts).toLocaleString('zh-CN');
+      const sizeKB=Math.round((d.sizeBytes||0)/1024);
+      return `<div class="bgm-card">
+        <div class="bgm-head">
+          <span class="bgm-id">${d.fileName}</span>
+          <span class="tag tag-loop">本地生成</span>
+          <span style="color:var(--muted);font-size:12px">${date} · ${sizeKB}KB</span>
+        </div>
+        <div class="bgm-prompt">${d.prompt}</div>
+        <audio controls preload="none" src="${d.audioUrl}"></audio>
+        <div class="bgm-meta">
+          <span>模型：${d.model||'Mureka V8'}</span>
+          <a href="${d.audioUrl}" download="${d.fileName}" style="color:var(--blue)">下载 MP3</a>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(err){document.getElementById('genHistory').innerHTML=`<div style="color:var(--red)">加载失败：${err.message}</div>`}
+}
+
+async function loadCases(){
+  try{
+    const data=await fetch('/api/cases/bgm').then(r=>r.json());
+    document.getElementById('bgmList').innerHTML=(data.cases||[]).map(d=>`
+      <div class="bgm-card">
+        <div class="bgm-head">
+          <span class="bgm-id">${d.id}</span>
+          <span class="tag ${d.loop?'tag-loop':'tag-sting'}">${d.loop?'循环 BGM':'短 Sting'}</span>
+          <span style="color:var(--muted);font-size:12px;font-family:Consolas,monospace">BPM ${d.bpm} · ${d.dur}</span>
+        </div>
+        <div class="bgm-prompt">${d.prompt}</div>
+        <audio controls preload="none" src="/api/assets/audio/bgm/${d.id}.mp3"></audio>
+        <div class="bgm-meta">
+          <span>输出：${d.id}.mp3</span>
+          <span>响度：${d.loop?'-18 LUFS':'-14 LUFS'}</span>
+          ${d.loop?'<span>尾部修剪：4s</span>':''}
+        </div>
+      </div>`).join('');
+  }catch(err){document.getElementById('bgmList').innerHTML=`<div style="color:var(--red)">加载失败：${err.message}</div>`}
+}
+
+async function generateBgm(){
+  const prompt=document.getElementById('genPrompt').value.trim();
+  const model=document.getElementById('genModel').value;
+  const btn=document.getElementById('genBtn'),status=document.getElementById('genStatus'),result=document.getElementById('genResult'),error=document.getElementById('genError');
+  if(!prompt){error.textContent='请输入 prompt';return}
+  error.textContent='';result.classList.remove('show');btn.disabled=true;
+  status.textContent='正在发送生成请求...';
+  try{
+    const resp=await fetch('/api/generate/bgm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,model})});
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error||`HTTP ${resp.status}`)}
+    const data=await resp.json();
+    if(data.jobId){saveJob(data.jobId,'bgm',{prompt,model});pollJob(data.jobId);}
+  }catch(err){status.textContent='';error.textContent=`生成失败：${err.message}`}
+}
+
+// === Job 轮询状态管理 ===
+function saveJob(jobId,type,params){try{localStorage.setItem('pendingJob',JSON.stringify({jobId,type,params,startTime:Date.now()}))}catch{}}
+function clearJob(){try{localStorage.removeItem('pendingJob')}catch{}}
+function getPendingJob(){try{const r=localStorage.getItem('pendingJob');return r?JSON.parse(r):null}catch{return null}}
+
+async function pollJob(jobId){
+  const btn=document.getElementById('genBtn'),status=document.getElementById('genStatus'),result=document.getElementById('genResult'),error=document.getElementById('genError');
+  btn.disabled=true;result.classList.remove('show');error.textContent='';
+  const poll=async()=>{
+    try{
+      const job=await fetch(`/api/job/${jobId}`).then(r=>r.json());
+      if(job.status==='running'){status.textContent=`生成中... (${Math.round(job.elapsed/1000)}s)`;setTimeout(poll,2000);}
+      else if(job.status==='completed'){
+        clearJob();
+        if(job.result?.audioUrl){
+          document.getElementById('genAudio').src=job.result.audioUrl;
+          document.getElementById('genDownload').href=job.result.audioUrl;
+          document.getElementById('genDownload').download=job.result.fileName||'generated-bgm.mp3';
+          document.getElementById('genPromptDisplay').textContent=`${Math.round(job.elapsed/1000)}s · ${Math.round((job.result.sizeBytes||0)/1024)}KB`;
+          result.classList.add('show');status.textContent='✓ 生成成功，已保存到本地';
+          loadHistory();
+        }
+        btn.disabled=false;
+      }else if(job.status==='failed'){clearJob();status.textContent='';error.textContent=`生成失败：${job.error}`;btn.disabled=false;}
+      else if(job.error==='Job not found'){clearJob();btn.disabled=false;}
+    }catch(err){clearJob();status.textContent='';error.textContent=`轮询失败：${err.message}`;btn.disabled=false;}
+  };
+  poll();
+}
+
+const _origInit=init;
+init=async function(){
+  await _origInit();
+  const pending=getPendingJob();
+  if(pending&&pending.type==='bgm'){
+    document.getElementById('genBtn').disabled=true;
+    document.getElementById('genResult').classList.remove('show');
+    document.getElementById('genStatus').textContent='恢复等待生成结果...';
+    pollJob(pending.jobId);
+  }
+};
+init();
+</script>
+</body>
+</html>

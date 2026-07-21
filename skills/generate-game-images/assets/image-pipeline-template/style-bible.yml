@@ -1,0 +1,13 @@
+project: "Replace with project name"
+visual_identity:
+  prefix: >-
+    Premium game key art and interface illustration, dark esports presentation,
+    deep navy background, restrained violet lighting, subtle gold accents,
+    cinematic lighting, clean focal hierarchy.
+  negative: >-
+    No logos, no readable text, no watermarks, no UI labels, no low-resolution
+    artifacts, no distorted architecture, no cluttered composition.
+processing:
+  format: "WEBP"
+  quality: 82
+  max_edge: 1920

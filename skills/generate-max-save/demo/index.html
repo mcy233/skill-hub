@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-max-save · 技能展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:32px 20px}
+.wrap{max-width:860px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:20px 0 8px;color:var(--gold)}
+p{margin-bottom:12px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+code{background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:"Consolas",monospace;font-size:13px}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;color:var(--text);padding:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.flow-step{background:var(--surface2);border:1px solid var(--blue);color:var(--text);padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}
+.stat{text-align:center}
+.stat .num{font-size:28px;font-weight:600;color:var(--gold)}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">游戏工具</span>
+    <h1>generate-max-<span class="gold">save</span></h1>
+    <div class="subtitle">一键生成满级演示存档（全属性/全资源/全解锁）</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">1键</div><div class="lbl">生成满级存档</div></div>
+    <div class="stat"><div class="num">全解锁</div><div class="lbl">城市/选手/资源</div></div>
+    <div class="stat"><div class="num">可配置</div><div class="lbl">属性/上限/战队</div></div>
+  </div>
+
+  <h2>解决什么痛点</h2>
+  <div class="card">
+    <p>比赛评审/演示时需要快速展示游戏后期内容，但正常玩到满级要好几天。手动改存档 JSON 又容易漏字段、写错结构。</p>
+    <p>这个技能读取游戏数据模块，自动生成一个全属性满级、全资源上限、全城市解锁的存档 JSON，直接导入游戏即可演示。</p>
+  </div>
+
+  <h2>工作流程</h2>
+  <div class="flow">
+    <div class="flow-step">读 config<br><small>数据路径/上限</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">导入游戏数据<br><small>teams/cities</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">满属性生成<br><small>SSR/Lv满/10★</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">全资源上限<br><small>金币/粉丝/碎片</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">输出 JSON<br><small>导入游戏</small></div>
+  </div>
+
+  <h2>快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target mygame/tools/max-save
+cp config.example.yml config.yml  # 配置数据路径和上限
+
+node scripts/generate-max-save.mjs                    # 默认战队
+node scripts/generate-max-save.mjs wolves             # 指定战队
+node scripts/generate-max-save.mjs --dry-run          # 预览
+node scripts/generate-max-save.mjs --out ../save.json # 指定输出</code></pre>
+
+  <h2>核心特性</h2>
+  <div class="grid">
+    <div class="card"><h3>动态导入</h3><p>ESM import 自动加载游戏的 teams/cities/balance 数据。</p></div>
+    <div class="card"><h3>全属性满级</h3><p>选手自动升到 SSR / Lv满 / 10★ / 属性全满。</p></div>
+    <div class="card"><h3>全资源上限</h3><p>金币/粉丝/声望/碎片/券全部拉满。</p></div>
+    <div class="card"><h3>全城市解锁</h3><p>所有城市自动标记为已访问/已征服。</p></div>
+    <div class="card"><h3>容错处理</h3><p>数据模块缺失时生成空壳存档，不报错。</p></div>
+    <div class="card"><h3>可配置</h3><p>属性键/上限/战队/输出路径全在 config.yml 里。</p></div>
+  </div>
+
+  <div class="foot">技能路径: skills/generate-max-save/ · 依赖: Node.js 18+ · 语言: JavaScript</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "skill-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "技能库展示系统 — 独立运行 + WorkBuddy 兼容",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs --port 3200"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

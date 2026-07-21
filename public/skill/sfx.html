@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-game-sfx · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+/* === Tab 导航 === */
+.tab-nav{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab-btn{padding:10px 20px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .2s}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* === 工具栏 === */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.toolbar select,.toolbar input{background:#0b111d;border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 10px;font-size:12px}
+.toolbar input[type="text"]{flex:1;min-width:120px}
+.toolbar .pill{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px}
+.toolbar input[type="number"]{width:50px}
+#sfxStatus{color:var(--gold);font-size:12px;flex:1;min-height:18px}
+
+/* === 槽位卡片 === */
+.slot-list{display:grid;gap:8px}
+.slot-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:all .2s}
+.slot-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(78,168,222,0.1)}
+.slot-head{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;flex-wrap:wrap}
+.slot-head:hover{background:var(--surface2)}
+.slot-id{font-family:Consolas,monospace;font-size:13px;font-weight:500;min-width:110px}
+.tag{padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500;white-space:nowrap}
+.tag-p0{background:rgba(240,192,64,0.15);color:var(--gold)}
+.tag-p1{background:rgba(78,168,222,0.15);color:var(--blue)}
+.tag-p2{background:rgba(136,146,164,0.15);color:var(--muted)}
+.tag-ui{background:rgba(93,202,165,0.15);color:var(--green)}
+.tag-combat{background:rgba(255,123,123,0.15);color:var(--red)}
+.tag-prog{background:rgba(168,85,247,0.15);color:var(--purple)}
+.tag-ambient{background:rgba(78,168,222,0.15);color:var(--blue)}
+.tag-bgm{background:rgba(240,153,123,0.15);color:var(--coral)}
+.tag-ok{background:rgba(93,202,165,0.15);color:var(--green)}
+.tag-no{background:rgba(240,153,123,0.1);color:var(--coral)}
+.slot-meta{margin-left:auto;display:flex;gap:8px;font-size:11px;color:var(--muted)}
+.slot-body{padding:0 14px 12px;display:none}
+.slot-body.open{display:block}
+.slot-prompt{background:#0a0f19;border:1px solid var(--border);border-radius:5px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0;font-family:Consolas,monospace}
+.cand-table{width:100%;border-collapse:collapse;font-size:11px}
+.cand-table th{color:var(--muted);font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid var(--border)}
+.cand-table td{padding:5px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+.cand-table tr.picked{outline:2px solid var(--green);outline-offset:-2px}
+audio{height:26px;width:130px}
+.cand-actions{display:flex;gap:4px}
+.mini-btn{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:#0b111d;color:var(--text);transition:all .15s}
+.mini-btn:hover{border-color:var(--blue)}
+.mini-btn.primary{background:var(--blue);color:#07101c;border-color:var(--blue)}
+.mini-btn.good{background:var(--green);color:#07101c;border-color:var(--green)}
+.mini-btn.danger{color:var(--red)}
+.slot-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.expand-arrow{color:var(--muted);font-size:11px;transition:transform .2s}
+.expand-arrow.open{transform:rotate(90deg)}
+
+/* === 分页 === */
+.pagination{display:flex;gap:4px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+.page-btn{padding:5px 10px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;transition:all .15s}
+.page-btn:hover{border-color:var(--blue)}
+.page-btn.active{background:var(--blue);color:#07101c;border-color:var(--blue)}
+.page-btn:disabled{opacity:.4;cursor:default}
+.page-info{color:var(--muted);font-size:12px;margin:0 8px}
+
+/* === 案例网格 === */
+.case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.case-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .2s}
+.case-card:hover{border-color:var(--blue);box-shadow:0 2px 12px rgba(78,168,222,0.08)}
+.case-card .case-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.case-card .case-id{font-family:Consolas,monospace;font-size:12px;font-weight:500}
+.case-card .case-prompt{background:#0a0f19;border:1px solid var(--border);border-radius:5px;padding:8px;font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0;font-family:Consolas,monospace;max-height:60px;overflow:hidden;text-overflow:ellipsis}
+.case-card audio{width:100%;height:32px;margin-top:4px}
+
+/* === 生成区 === */
+.gen-section{background:var(--surface);border:1px solid var(--gold);border-radius:10px;padding:18px}
+.gen-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.gen-row input[type="text"]{flex:1;min-width:250px;background:#0a0f19;border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:12px;font-family:Consolas,monospace}
+.gen-result{margin-top:12px;padding:10px;background:#0a0f19;border:1px solid var(--border);border-radius:6px;display:none}
+.gen-result.show{display:block}
+.gen-result audio{width:100%;height:36px}
+.env-warn{background:rgba(255,123,123,0.08);border:1px solid var(--red);border-radius:5px;padding:8px;color:var(--red);font-size:12px;margin-bottom:10px}
+
+/* === 统计条 === */
+.stats-bar{display:flex;gap:16px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;font-size:12px}
+.stat-item{display:flex;align-items:center;gap:5px}
+.stat-dot{width:8px;height:8px;border-radius:50%}
+.stat-dot.green{background:var(--green)}
+.stat-dot.blue{background:var(--blue)}
+.stat-dot.muted{background:var(--muted)}
+.stat-num{font-weight:600;color:var(--text)}
+.stat-label{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:20px">
+    <span class="badge b-purple">AI 音效生成</span>
+    <h1 style="font-size:24px;font-weight:600;margin-top:10px">generate-game-<span class="gold">sfx</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:13px">49 槽位 · 候选管理 · ElevenLabs API · FFmpeg 后处理</div>
+  </div>
+
+  <!-- Tab 导航 -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('slots',this)">槽位管理</button>
+    <button class="tab-btn" onclick="switchTab('generate',this)">快速生成</button>
+  </div>
+
+  <!-- Tab 槽位管理（默认） -->
+  <div class="tab-panel active" id="tab-slots">
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="toolbar">
+      <select id="typeFilter"><option value="">全部类型</option><option value="sfx">SFX</option><option value="bgm">BGM</option><option value="ambient">环境</option></select>
+      <select id="priorityFilter"><option value="">全部优先级</option><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option></select>
+      <select id="statusFilter"><option value="">全部状态</option><option value="deployed">已部署</option><option value="notdeployed">未部署</option><option value="haspick">已选定</option><option value="nopick">未选定</option></select>
+      <input type="text" id="search" placeholder="搜索 id / prompt">
+      <span class="pill">每槽 <input type="number" id="genCount" min="1" max="10" value="3"></span>
+      <span class="pill">influence <input type="number" id="genInfluence" min="0" max="1" step="0.05" value="0.5"></span>
+      <button class="btn primary" onclick="generateMissing()">补齐缺失</button>
+      <button class="btn good" onclick="deployAll()">部署已选定</button>
+      <span id="sfxStatus"></span>
+    </div>
+    <div class="slot-list" id="slotList"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- Tab: 快速生成 -->
+  <div class="tab-panel" id="tab-generate">
+    <div class="gen-section">
+      <h2 style="color:var(--blue);margin:0 0 8px">自定义 Prompt 生成</h2>
+      <p style="color:var(--muted);font-size:12px;margin:0">输入任意 prompt 生成音效，不受槽位限制。</p>
+      <div id="envWarn"></div>
+      <div class="gen-row">
+        <input type="text" id="genPrompt" placeholder="Soft UI click sound, 0.2 seconds, no voice" value="Soft esports UI confirm sound, gentle warm glassy two-note rise, 0.35 seconds, no voice">
+        <input type="number" id="genDuration" min="0.5" max="22" step="0.1" value="1.5" style="width:60px" title="时长(秒)">
+        <button class="btn primary" id="genBtn" onclick="quickGenerate()">生成</button>
+      </div>
+      <div class="gen-result" id="genResult">
+        <div style="color:var(--green);font-size:12px;font-weight:500">✓ 生成成功</div>
+        <audio id="genAudio" controls></audio>
+        <div style="margin-top:6px"><a class="btn" id="genDownload" download="generated-sfx.mp3" style="font-size:12px;padding:6px 12px">下载 MP3</a></div>
+      </div>
+      <div style="color:var(--red);font-size:12px;margin-top:6px" id="genError"></div>
+    </div>
+  </div>
+
+  <div class="foot" style="margin-top:32px">ElevenLabs API · FFmpeg 后处理 · 49 槽位统一管理</div>
+</div>
+
+<script>
+let allSlots = [];
+let currentPage = 1;
+const PAGE_SIZE = 10;
+const CAT_LABEL = {ui:'UI',combat:'战斗',prog:'养成',bgm:'BGM',ambient:'环境'};
+
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+async function init(){
+  try{
+    const env = await fetch('/api/env/status').then(r=>r.json());
+    if(!env.elevenlabs){
+      document.getElementById('envWarn').innerHTML = '<div class="env-warn">⚠️ ElevenLabs API Key 未配置，快速生成不可用。</div>';
+      document.getElementById('genBtn').disabled = true;
+    }
+  }catch{}
+  await loadState();
+}
+
+async function loadState(){
+  try{
+    const data = await fetch('/api/sfx/state').then(r=>r.json());
+    allSlots = data.slots || [];
+    renderStats();
+    renderSlots();
+  }catch(err){
+    document.getElementById('slotList').innerHTML = `<div style="color:var(--red)">加载失败：${err.message}</div>`;
+  }
+}
+
+function renderStats(){
+  const deployed = allSlots.filter(s=>s.deployed).length;
+  const picked = allSlots.filter(s=>s.pickedFile).length;
+  const noPick = allSlots.filter(s=>!s.pickedFile).length;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-item"><span class="stat-dot muted"></span><span class="stat-num">${allSlots.length}</span><span class="stat-label">总槽位</span></div>
+    <div class="stat-item"><span class="stat-dot green"></span><span class="stat-num">${deployed}</span><span class="stat-label">已部署</span></div>
+    <div class="stat-item"><span class="stat-dot blue"></span><span class="stat-num">${picked}</span><span class="stat-label">已选定</span></div>
+    <div class="stat-item"><span class="stat-dot muted"></span><span class="stat-num">${noPick}</span><span class="stat-label">未选定</span></div>
+  `;
+}
+
+function filteredSlots(){
+  const type = document.getElementById('typeFilter').value;
+  const pri = document.getElementById('priorityFilter').value;
+  const status = document.getElementById('statusFilter').value;
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  return allSlots.filter(s => {
+    if(type && s.type !== type) return false;
+    if(pri && s.priority !== pri) return false;
+    if(status === 'deployed' && !s.deployed) return false;
+    if(status === 'notdeployed' && s.deployed) return false;
+    if(status === 'haspick' && !s.pickedFile) return false;
+    if(status === 'nopick' && s.pickedFile) return false;
+    if(q && !(s.id.toLowerCase().includes(q) || s.prompt.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+function renderSlots(){
+  const slots = filteredSlots();
+  const totalPages = Math.ceil(slots.length / PAGE_SIZE) || 1;
+  if(currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageSlots = slots.slice(start, start + PAGE_SIZE);
+
+  document.getElementById('slotList').innerHTML = pageSlots.length ? pageSlots.map(s => {
+    const cands = s.candidates || [];
+    const candRows = cands.map(c => {
+      const isPicked = s.pickedFile && (s.pickedFile.includes(c.file) || s.pickedFile === c.rawUrl || s.pickedFile === c.masteredUrl);
+      return `<tr class="${isPicked?'picked':''}">
+        <td style="font-size:10px;color:var(--muted)">${c.file}<br>${c.source} · pi=${c.promptInfluence??'-'}<br>${c.generatedAt||''}</td>
+        <td>${c.rawUrl?`<audio controls preload="none" src="${c.rawUrl}"></audio>`:''}</td>
+        <td>${c.masteredUrl?`<audio controls preload="none" src="${c.masteredUrl}"></audio>`:'<span style="color:var(--muted);font-size:10px">无</span>'}</td>
+        <td><div class="cand-actions">
+          <button class="mini-btn ${isPicked?'good':''}" onclick="pickCandidate('${s.id}','${c.file}')">${isPicked?'已选':'选定'}</button>
+          <button class="mini-btn danger" onclick="deleteCandidate('${s.id}','${c.file}')">删除</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+    return `<div class="slot-card">
+      <div class="slot-head" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.expand-arrow').classList.toggle('open')">
+        <span class="expand-arrow">▶</span>
+        <span class="slot-id">${s.id}</span>
+        <span class="tag tag-${s.priority.toLowerCase()}">${s.priority}</span>
+        <span class="tag tag-${s.category}">${CAT_LABEL[s.category]||s.category}</span>
+        <span class="tag ${s.deployed?'tag-ok':'tag-no'}">${s.deployed?'已部署':'未部署'}</span>
+        <span class="tag ${s.pickedFile?'tag-ok':'tag-no'}">${s.pickedFile?'已选':'未选'}</span>
+        <div class="slot-meta"><span>${cands.length} 候选</span><span>${s.duration}s</span></div>
+      </div>
+      <div class="slot-body">
+        <div class="slot-prompt">${s.prompt}</div>
+        <div class="slot-actions">
+          <button class="mini-btn primary" onclick="generateSlot('${s.id}')">追加生成</button>
+          ${s.pickedFile?`<button class="mini-btn good" onclick="deploySlot('${s.id}')">部署此项</button>`:''}
+        </div>
+        ${cands.length?`<table class="cand-table"><thead><tr><th>候选</th><th>原始</th><th>后处理</th><th>操作</th></tr></thead><tbody>${candRows}</tbody></table>`:'<div style="color:var(--muted);padding:8px 0;font-size:12px">还没有候选</div>'}
+      </div>
+    </div>`;
+  }).join('') : '<div style="color:var(--muted);text-align:center;padding:40px">无匹配结果</div>';
+
+  // 分页控件
+  const pagination = document.getElementById('pagination');
+  if(totalPages <= 1){ pagination.innerHTML = ''; return; }
+  let html = `<button class="page-btn" ${currentPage<=1?'disabled':''} onclick="goPage(${currentPage-1})">上一页</button>`;
+  for(let i=1; i<=totalPages; i++){
+    if(i===1 || i===totalPages || Math.abs(i-currentPage)<=1){
+      html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if(i===2 || i===totalPages-1){
+      html += `<span class="page-info">...</span>`;
+    }
+  }
+  html += `<button class="page-btn" ${currentPage>=totalPages?'disabled':''} onclick="goPage(${currentPage+1})">下一页</button>`;
+  html += `<span class="page-info">${start+1}-${Math.min(start+PAGE_SIZE, slots.length)} / ${slots.length}</span>`;
+  pagination.innerHTML = html;
+}
+
+function goPage(p){ currentPage = p; renderSlots(); }
+
+async function pickCandidate(id, file){
+  try{ await fetch('/api/sfx/pick',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,file})}); setStatus(`已选定 ${id}`); await loadState(); }catch(err){setStatus(`失败：${err.message}`)}
+}
+async function deleteCandidate(id, file){
+  if(!confirm(`确定删除 ${id}/${file}？`))return;
+  try{ await fetch('/api/sfx/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,file})}); setStatus(`已删除`); await loadState(); }catch(err){setStatus(`失败：${err.message}`)}
+}
+async function generateSlot(id){
+  const count = document.getElementById('genCount').value;
+  const inf = document.getElementById('genInfluence').value;
+  // 记录当前展开的 slot 和生成的 pre 标签
+  const wasOpen = document.querySelector(`.slot-card .slot-head[onclick*="${id}"]`)?.parentElement?.querySelector('.slot-body')?.classList.contains('open');
+  setStatus(`生成中：${id}...`);
+  try{
+    const resp = await fetch('/api/sfx/generate-slot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,count:Number(count),promptInfluence:Number(inf)})});
+    const data = await resp.json();
+    if(!resp.ok) throw new Error(data.error||`HTTP ${resp.status}`);
+    // 解析输出，提取新生成的文件名
+    const out = data.output || '';
+    const newFiles = (out.match(/(\d{8}-\d{6}-v\d+-pi\d+)\.mp3/g) || []);
+    setStatus(`✓ ${id} 生成 ${newFiles.length || count} 条${newFiles.length?'（'+newFiles.join(', ')+'）':''}`);
+    await loadState();
+    // 重新展开该 slot 并滚动到新候选
+    if(wasOpen){
+      const head = document.querySelector(`.slot-card .slot-head[onclick*="${id}"]`);
+      if(head){ head.nextElementSibling.classList.add('open'); head.querySelector('.expand-arrow').classList.add('open'); }
+    }
+  }catch(err){setStatus(`失败：${err.message}`)}
+}
+async function generateMissing(){
+  const count = document.getElementById('genCount').value;
+  const inf = document.getElementById('genInfluence').value;
+  setStatus('批量生成中...');
+  try{
+    const resp = await fetch('/api/sfx/generate-slot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'__missing__',count:Number(count),promptInfluence:Number(inf)})});
+    const data = await resp.json();
+    if(!resp.ok) throw new Error(data.error||`HTTP ${resp.status}`);
+    const newFiles = ((data.output||'').match(/(\d{8}-\d{6}-v\d+-pi\d+)\.mp3/g) || []).length;
+    setStatus(`OK batch done, ${newFiles} new candidates`);
+    await loadState();
+  }catch(err){setStatus(`Failed: ${err.message}`)}
+}
+async function deployAll(){
+  setStatus('部署中...');
+  try{
+    const resp = await fetch('/api/sfx/deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({all:true})});
+    const data = await resp.json();
+    if(!resp.ok) throw new Error(data.error||`HTTP ${resp.status}`);
+    setStatus(`✓ 部署完成 ${data.deployed||0} 项`);
+    await loadState();
+  }catch(err){setStatus(`失败：${err.message}`)}
+}
+async function deploySlot(id){
+  setStatus(`部署 ${id}...`);
+  try{
+    const resp = await fetch('/api/sfx/deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    const data = await resp.json();
+    if(!resp.ok) throw new Error(data.error||`HTTP ${resp.status}`);
+    setStatus(`✓ ${id} 已部署`);
+    await loadState();
+  }catch(err){setStatus(`失败：${err.message}`)}
+}
+function setStatus(msg){document.getElementById('sfxStatus').textContent=msg||''}
+
+// 搜索/筛选时回到第一页
+document.addEventListener('DOMContentLoaded',()=>{
+  const refs = ['typeFilter','priorityFilter','statusFilter','search'];
+  refs.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('change', ()=>{currentPage=1;renderSlots();});
+    if(el && el.tagName==='INPUT') el.addEventListener('input', ()=>{currentPage=1;renderSlots();});
+  });
+});
+
+async function quickGenerate(){
+  const prompt=document.getElementById('genPrompt').value.trim();
+  const dur=document.getElementById('genDuration').value;
+  const btn=document.getElementById('genBtn'),status=document.getElementById('sfxStatus'),result=document.getElementById('genResult'),error=document.getElementById('genError');
+  if(!prompt){error.textContent='请输入 prompt';return}
+  error.textContent='';result.classList.remove('show');btn.disabled=true;
+  status.textContent='正在发送生成请求...';
+  try{
+    const resp=await fetch('/api/generate/sfx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,duration:parseFloat(dur)})});
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error||`HTTP ${resp.status}`)}
+    const data=await resp.json();
+    if(data.jobId){saveJob(data.jobId,'sfx',{prompt,duration:parseFloat(dur)});pollJob(data.jobId);}
+  }catch(err){status.textContent='';error.textContent=`失败：${err.message}`}
+}
+function saveJob(jobId,type,params){try{localStorage.setItem('pendingJob',JSON.stringify({jobId,type,params,startTime:Date.now()}))}catch{}}
+function clearJob(){try{localStorage.removeItem('pendingJob')}catch{}}
+function getPendingJob(){try{const r=localStorage.getItem('pendingJob');return r?JSON.parse(r):null}catch{return null}}
+async function pollJob(jobId){
+  const btn=document.getElementById('genBtn'),status=document.getElementById('sfxStatus'),result=document.getElementById('genResult'),error=document.getElementById('genError');
+  btn.disabled=true;result.classList.remove('show');error.textContent='';
+  const poll=async()=>{
+    try{
+      const job=await fetch(`/api/job/${jobId}`).then(r=>r.json());
+      if(job.status==='running'){status.textContent=`生成中... (${Math.round(job.elapsed/1000)}s)`;setTimeout(poll,2000);}
+      else if(job.status==='completed'){
+        clearJob();
+        if(job.result?.audioBase64){
+          const blob=new Blob([Uint8Array.from(atob(job.result.audioBase64),c=>c.charCodeAt(0))],{type:'audio/mpeg'});
+          const url=URL.createObjectURL(blob);
+          document.getElementById('genAudio').src=url;
+          document.getElementById('genDownload').href=url;
+          result.classList.add('show');status.textContent=`✓ 生成成功 (${Math.round(job.result.sizeBytes/1024)}KB, ${Math.round(job.elapsed/1000)}s)`;
+        }
+        btn.disabled=false;
+      }else if(job.status==='failed'){clearJob();status.textContent='';error.textContent=`生成失败：${job.error}`;btn.disabled=false;}
+      else if(job.error==='Job not found'){clearJob();btn.disabled=false;}
+    }catch(err){clearJob();status.textContent='';error.textContent=`轮询失败：${err.message}`;btn.disabled=false;}
+  };
+  poll();
+}
+const _origInit=init;
+init=async function(){await _origInit();const pending=getPendingJob();if(pending&&pending.type==='sfx'){document.getElementById('genBtn').disabled=true;document.getElementById('genStatus').textContent='恢复等待生成结果...';pollJob(pending.jobId);}};
+init();
+</script>
+</body>
+</html>

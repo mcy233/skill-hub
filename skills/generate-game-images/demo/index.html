@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-game-images · 真实案例展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:32px 20px}
+.wrap{max-width:960px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:28px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--gold)}
+p{margin-bottom:10px;font-size:14px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+.style-bible{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:24px}
+.style-bible pre{background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:14px;font-size:12px;color:var(--green);overflow-x:auto;line-height:1.6;font-family:Consolas,monospace}
+.img-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.img-grid{grid-template-columns:1fr}}
+.img-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .2s}
+.img-card:hover{border-color:var(--blue)}
+.img-card img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;background:var(--surface2)}
+.img-body{padding:14px}
+.img-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.img-id{font-family:Consolas,monospace;font-size:14px;font-weight:500}
+.img-tag{padding:2px 8px;border-radius:12px;font-size:11px;background:rgba(78,168,222,0.15);color:var(--blue)}
+.img-prompt{background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;color:var(--muted);line-height:1.5;font-family:Consolas,monospace}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">AI 美术生成 · 真实案例</span>
+    <h1>generate-game-<span class="gold">images</span></h1>
+    <div class="subtitle">以下所有 prompt 和图片均为本项目真实产出，通过 OpenRouter (Gemini 2.5 Flash) 生成</div>
+  </div>
+
+  <h2>Style Bible 风格锚点</h2>
+  <div class="style-bible">
+    <p style="margin-bottom:12px">所有图片共用一套视觉语言，保证风格统一。以下是 style-bible.yml 的核心配置：</p>
+    <pre>project: "KPL传奇之路 · 王者荣耀电竞经营"
+
+visual_identity:
+  style: "hand-drawn anime ink-painting"
+  medium: "digital illustration with ink brush texture"
+  references: ["Chinese watercolor", "guochao illustration"]
+
+palette:
+  saturation: "soft, low-to-medium"
+  lighting: "warm cinematic, atmospheric perspective"
+  composition: "bird's-eye view, clean center for game UI"
+
+forbidden:
+  - "photorealistic textures"
+  - "3D render"
+  - "anime chibi"
+  - "text, watermark, logo, UI elements"</pre>
+  </div>
+
+  <h2>真实案例：Prompt → 生成图片</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">每个卡片展示 prompts.yml 中的真实 prompt 和 resources/bg/cities/ 中 OpenRouter 生成的真实 WebP 图片。</p>
+
+  <div class="img-grid" id="imgGrid"></div>
+
+  <h2>工作流程</h2>
+  <div class="style-bible">
+    <p><strong>1. 定义风格</strong>：在 style-bible.yml 锁死视觉锚点（画风/色调/禁止项）</p>
+    <p><strong>2. 定义槽位</strong>：在 prompts.yml 写每个图片的 description + aspect_ratio</p>
+    <p><strong>3. 生成候选</strong>：<code style="background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px">python scripts/generate.py --slot map_beijing --variants 2</code></p>
+    <p><strong>4. 优化转 WebP</strong>：<code style="background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px">python scripts/optimize.py --slot map_beijing</code></p>
+    <p><strong>5. 部署</strong>：<code style="background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px">python scripts/deploy.py --output-dir resources/bg/cities</code></p>
+  </div>
+
+  <div class="foot">
+    数据来源：tools/image-pipeline/prompts.yml · 图片来源：resources/bg/cities/ · 模型：google/gemini-2.5-flash-image (OpenRouter)
+  </div>
+</div>
+
+<script>
+const IMG_DATA = [
+  {id:"map_beijing",name:"北京",prompt:"Stylized hand-drawn anime ink-painting map of Beijing from a bird's-eye view. Shows elegant representations of Forbidden City walls, the Great Wall on far hills, and modern Sanlitun lights. Keep the center relatively clean for game UI. Soft colors, Chinese ink brush texture, warm lighting."},
+  {id:"map_chengdu",name:"成都",prompt:"Stylized hand-drawn anime ink-painting map of Chengdu from a bird's-eye view. Depicts ancient Wuhou Temple gardens, bamboo forests, giant panda sanctuary, and lively Taikoo Li streets. Keep center clean. Soft green and gold tones, Ink-painting style."},
+  {id:"map_chongqing",name:"重庆",prompt:"Stylized hand-drawn anime ink-painting map of Chongqing from a bird's-eye view. Vertical mountainous 3D cityscape with stylized Hongyadong stilt buildings, Yangtze River cableway across the river, and neon signs of Jiefangbei. Subdued center."},
+  {id:"map_shanghai",name:"上海",prompt:"Stylized hand-drawn anime ink-painting map of Shanghai from a bird's-eye view. Landmarks like the Bund waterfront, Oriental Pearl Tower, KPL Esports arena, and traditional Yuyuan garden. Peaceful clean center. Elegant navy and gold tones, cinematic."},
+  {id:"map_hangzhou",name:"杭州",prompt:"Stylized hand-drawn anime ink-painting map of Hangzhou from a bird's-eye view. Shows peaceful West Lake with the broken bridge, Leifeng Pagoda, and quiet Lingyin temple hidden in trees. Soft green and blue ink wash, empty calm center."},
+  {id:"map_xian",name:"西安",prompt:"Stylized hand-drawn anime ink-painting map of Xi'an from a bird's-eye view. Giant Wild Goose Pagoda, historic Bell and Drum Towers, Terracotta Army soldiers lined up on the border, and glowing Tang dynasty night market streets. Subdued center."},
+];
+
+const imgPath = "../../../resources/bg/cities/";
+
+document.getElementById('imgGrid').innerHTML = IMG_DATA.map(d=>`
+  <div class="img-card">
+    <img src="${imgPath}${d.id.replace('map_','')}_map.webp" alt="${d.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div style="display:none;aspect-ratio:4/3;align-items:center;justify-content:center;background:var(--surface2);color:var(--muted);font-size:13px">图片加载失败</div>
+    <div class="img-body">
+      <div class="img-head">
+        <span class="img-id">${d.id}</span>
+        <span class="img-tag">${d.name}</span>
+        <span class="img-tag">4:3</span>
+      </div>
+      <div class="img-prompt">${d.prompt}</div>
+    </div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

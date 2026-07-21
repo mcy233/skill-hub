@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>build-submission-docx · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+.flow-diagram{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0;justify-content:center}
+.flow-box{background:var(--surface2);border:1px solid var(--blue);padding:10px 16px;border-radius:8px;font-size:12px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+.config-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.config-table th,.config-table td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.config-table th{background:var(--surface2);color:var(--blue)}
+.config-table code{font-size:12px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:640px){.feature-grid{grid-template-columns:1fr}}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.feature-card h3{color:var(--gold);font-size:13px;margin-bottom:6px}
+.feature-card p{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:20px">
+    <span class="badge b-blue">文档排版</span>
+    <h1 style="font-size:24px;font-weight:600;margin-top:10px">build-submission-<span class="gold">docx</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:13px">Markdown → 专业 Word 文档 · 封面模板 + Pandoc 转换 + 中文排版润色</div>
+  </div>
+
+  <h2 style="color:var(--blue)">工作流程</h2>
+  <div class="flow-diagram">
+    <div class="flow-box">生成模板<br><small>封面+样式</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">Pandoc 转换<br><small>MD→docx</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">排版润色<br><small>缩进+对齐</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">最终 docx<br><small>可提交</small></div>
+  </div>
+
+  <h2 style="color:var(--blue)">排版效果（润色前后对比）</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3 style="color:var(--red)">润色前（Pandoc 默认输出）</h3>
+      <p>• 正文左对齐，无首行缩进</p>
+      <p>• 行距 1.0，段间距不统一</p>
+      <p>• 代码块和引用套用正文样式</p>
+      <p>• 表格无边框</p>
+      <p>• 字体不统一（中英文混排）</p>
+    </div>
+    <div class="feature-card">
+      <h3 style="color:var(--green)">润色后（polish_docx.py 处理）</h3>
+      <p>• 正文两端对齐 + 2字符首行缩进</p>
+      <p>• 行距 1.5，段后 6pt</p>
+      <p>• 代码块左对齐 + Consolas 10pt</p>
+      <p>• 引用块缩进 + 等线 10.5pt</p>
+      <p>• 表格统一 Table Grid + 可读字体</p>
+      <p>• 中英文：等线 11pt / Calibri 11pt</p>
+      <p>• 标题：黑体 H1 16pt / H2 14pt / H3 12pt</p>
+    </div>
+  </div>
+
+  <h2 style="color:var(--blue)">封面模板配置</h2>
+  <table class="config-table">
+    <tr><th>配置项</th><th>值</th><th>说明</th></tr>
+    <tr><td>封面主图</td><td><code>cover_image</code></td><td>居中大图，可留空</td></tr>
+    <tr><td>标题</td><td><code>title</code></td><td>26pt 黑体居中</td></tr>
+    <tr><td>副标题</td><td><code>subtitle</code></td><td>18pt 黑体居中</td></tr>
+    <tr><td>团队名</td><td><code>team_name</code></td><td>14pt 黑体</td></tr>
+    <tr><td>页边距</td><td><code>2.5/2.8cm</code></td><td>A4 标准</td></tr>
+    <tr><td>正文字体</td><td><code>等线 11pt</code></td><td>中文友好</td></tr>
+    <tr><td>首行缩进</td><td><code>0.74cm</code></td><td>约2中文字符</td></tr>
+  </table>
+
+  <h2 style="color:var(--blue)">快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target mygame/tools/docx-builder
+cp config.example.yml config.yml  # 配置标题/团队/字体/边距
+pip install -r requirements.txt
+
+# 1. 生成参考模板
+python scripts/build_reference_doc.py
+
+# 2. Pandoc 转换
+pandoc 提交资料.md -o draft.docx --reference-doc=submission-reference.docx
+
+# 3. 排版润色
+python scripts/polish_docx.py --input draft.docx --output final.docx</code></pre>
+
+  <div class="feature-grid">
+    <div class="feature-card"><h3>自动封面</h3><p>主图+标题+团队名+标语，全部可配置。</p></div>
+    <div class="feature-card"><h3>中文排版</h3><p>两端对齐+首行缩进+等线/黑体字体。</p></div>
+    <div class="feature-card"><h3>样式分离</h3><p>代码/引用/列表/表格保持左对齐。</p></div>
+    <div class="feature-card"><h3>表格统一</h3><p>Table Grid 样式+可读字体大小。</p></div>
+  </div>
+
+  <div class="foot">技能路径：skills/build-submission-docx/ · 依赖：python-docx + Pandoc · 语言：Python</div>
+</div>
+</body>
+</html>

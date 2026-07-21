@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-game-bgm · 真实案例展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--purple:#a855f7;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:32px 20px}
+.wrap{max-width:960px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:28px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--gold)}
+p{margin-bottom:10px;font-size:14px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+.style-bible{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:24px}
+.style-bible pre{background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:14px;font-size:12px;color:var(--green);overflow-x:auto;line-height:1.6;font-family:Consolas,monospace}
+.bgm-list{display:grid;gap:16px}
+.bgm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:border-color .2s}
+.bgm-card:hover{border-color:var(--blue)}
+.bgm-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bgm-id{font-family:Consolas,monospace;font-size:15px;font-weight:500}
+.tag{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.tag-loop{background:rgba(93,202,165,0.15);color:var(--green)}
+.tag-sting{background:rgba(168,85,247,0.15);color:var(--purple)}
+.bgm-prompt{background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;font-family:Consolas,monospace}
+.bgm-player{display:flex;align-items:center;gap:12px}
+audio{height:36px;flex:1}
+.bgm-meta{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">音乐生成 · 真实案例</span>
+    <h1>generate-game-<span class="gold">bgm</span></h1>
+    <div class="subtitle">以下所有 prompt 和音频均为本项目真实产出，通过 Suno 生成 + FFmpeg 后处理</div>
+  </div>
+
+  <h2>Style Bible 风格锚点</h2>
+  <div class="style-bible">
+    <pre>sonic_identity:
+  genre: "Esports / Cinematic Electronic"
+  references: ["League of Legends", "VALORANT", "Genshin Impact"]
+
+palette:
+  timbre: "synth pads + plucks, warm low-mid, crystalline highs"
+  forbidden: ["vocal lyrics", "8-bit chiptune", "harsh distortion"]
+
+loudness:
+  bgm_target_lufs: -18      # BGM 响度目标
+  sting_target_lufs: -14    # 胜负 sting 响度目标
+
+processing:
+  trim_tail_seconds: 4      # 尾部修剪让循环更流畅
+  bitrate: "128k"</pre>
+  </div>
+
+  <h2>真实案例：Prompt → BGM 音频</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">每个卡片展示 prompts.yml 中的真实 prompt 和 resources/audio/bgm/ 中的真实 MP3。点击播放试听。</p>
+
+  <div class="bgm-list" id="bgmList"></div>
+
+  <h2>工作流程（半自动）</h2>
+  <div class="style-bible">
+    <p><strong>1. 定义风格</strong>：在 style-bible.yml 设置音乐风格锚点（流派/参考/响度目标）</p>
+    <p><strong>2. 定义槽位</strong>：在 prompts.yml 写每个场景的 description + BPM + 时长 + 是否循环</p>
+    <p><strong>3. 手动生成</strong>：复制 prompt 到 Suno/Udio，生成 3-5 版择优，下载为 <code style="background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px">slot名.mp3</code></p>
+    <p><strong>4. FFmpeg 后处理</strong>：<code style="background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px">python scripts/master_bgm.py --input downloads/home.mp3 --slot home</code></p>
+    <p>后处理链：尾部修剪4s → loudnorm 归一化 → alimiter 限幅 → 128k MP3 立体声 44.1kHz</p>
+  </div>
+
+  <div class="foot">
+    数据来源：skills/generate-game-bgm/assets/bgm-pipeline-template/prompts.yml · 音频来源：resources/audio/bgm/ · 生成工具：Suno + FFmpeg
+  </div>
+</div>
+
+<script>
+const BGM_DATA = [
+  {id:"menu",type:"loop",bpm:"70",dur:"90s",loop:true,prompt:"Esports lobby menu theme, deep electronic ambient pads, slow cinematic build, 70 BPM, futuristic but welcoming, no vocals, 90 seconds, seamless loop, cinematic production quality"},
+  {id:"home",type:"loop",bpm:"90",dur:"120s",loop:true,prompt:"Warm esports management game home theme, synth pads + pluck melody, 90 BPM, uplifting but calm, 120 seconds, seamless loop, modern electronic production, no vocals"},
+  {id:"bp",type:"loop",bpm:"70",dur:"120s",loop:true,prompt:"Pre-match strategic tension, slow build-up 70 BPM, heartbeat sub-bass, ticking clock, minimal synth, cinematic esports draft, 120 seconds, seamless loop, rising tension"},
+  {id:"battle",type:"loop",bpm:"125",dur:"120s",loop:true,prompt:"Intense esports match arena music, 125 BPM, hybrid orchestral + EDM drops, driving percussion, rising tension chorus, 120 seconds, seamless loop with clean loop point, no vocals"},
+  {id:"explore",type:"loop",bpm:"80",dur:"100s",loop:true,prompt:"Chinese lo-fi city exploration theme, guzheng samples + lo-fi beat, 80 BPM, relaxing travel mood, 100 seconds, seamless loop, oriental electronic chill, no vocals"},
+  {id:"victory",type:"sting",bpm:"—",dur:"5s",loop:false,prompt:"Triumphant cinematic victory sting, 5 seconds, brass rise + cymbal crash + electronic hit, esports arena fanfare, highly compressed, epic and uplifting, no vocals"},
+  {id:"defeat",type:"sting",bpm:"—",dur:"4s",loop:false,prompt:"Somber cinematic defeat sting, 4 seconds, minor piano + low strings, not too heavy, ends on a subtle upward note suggesting retry, controlled dynamics, no vocals"},
+];
+
+const audioPath = "../../../resources/audio/bgm/";
+
+document.getElementById('bgmList').innerHTML = BGM_DATA.map(d=>`
+  <div class="bgm-card">
+    <div class="bgm-head">
+      <span class="bgm-id">${d.id}</span>
+      <span class="tag ${d.loop?'tag-loop':'tag-sting'}">${d.loop?'循环 BGM':'短 Sting'}</span>
+      <span style="color:var(--muted);font-size:12px;font-family:Consolas,monospace">BPM ${d.bpm} · ${d.dur}</span>
+    </div>
+    <div class="bgm-prompt">${d.prompt}</div>
+    <div class="bgm-player">
+      <audio controls preload="none" src="${audioPath}${d.id}.mp3"></audio>
+    </div>
+    <div class="bgm-meta">
+      <span>输出文件：${d.id}.mp3</span>
+      <span>响度目标：${d.loop?'-18 LUFS':'-14 LUFS'}</span>
+      ${d.loop?'<span>尾部修剪：4s</span>':''}
+    </div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

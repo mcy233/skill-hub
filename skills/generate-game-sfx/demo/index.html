@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-game-sfx · 真实案例展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--red:#ff7b7b;--purple:#a855f7;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:32px 20px}
+.wrap{max-width:960px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:28px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--gold)}
+p{margin-bottom:10px;font-size:14px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+.filter-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.filter-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:all .2s}
+.filter-btn:hover{border-color:var(--blue);color:var(--text)}
+.filter-btn.active{background:var(--surface2);border-color:var(--blue);color:var(--blue)}
+.sfx-list{display:grid;gap:14px}
+.sfx-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:border-color .2s}
+.sfx-card:hover{border-color:var(--blue)}
+.sfx-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sfx-id{font-family:Consolas,monospace;font-size:15px;font-weight:500;color:var(--text)}
+.tag{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.tag-p0{background:rgba(240,192,64,0.15);color:var(--gold)}
+.tag-p1{background:rgba(78,168,222,0.15);color:var(--blue)}
+.tag-ui{background:rgba(93,202,165,0.15);color:var(--green)}
+.tag-combat{background:rgba(255,123,123,0.15);color:var(--red)}
+.tag-prog{background:rgba(168,85,247,0.15);color:var(--purple)}
+.sfx-prompt{background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;font-family:Consolas,monospace}
+.sfx-player{display:flex;align-items:center;gap:12px}
+audio{height:32px;flex:1;max-width:400px}
+.duration{color:var(--muted);font-size:12px;font-family:Consolas,monospace}
+.panel-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:20px}
+.panel-mockup{background:#090d15;border:1px solid var(--line,#273144);border-radius:12px;padding:0;overflow:hidden;margin-top:16px}
+.panel-mockup-header{background:#0f1420;border-bottom:1px solid #273144;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.panel-mockup-header h3{margin:0;color:#edf1f8;font-size:16px;font-family:Consolas,monospace}
+.panel-mockup-tags{display:flex;gap:6px;margin-left:auto}
+.panel-mockup-tag{padding:3px 8px;border-radius:12px;font-size:11px;background:#20283a;color:#b9c4d8}
+.panel-mockup-tag.ready{background:#173326;color:#88e0aa}
+.panel-mockup-body{padding:14px 16px}
+.panel-mockup-row{display:grid;grid-template-columns:1fr 170px 170px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #273144;font-size:12px}
+.panel-mockup-row:first-child{border-top:none}
+.panel-mockup-audio{background:#0b111d;border:1px solid #273144;border-radius:6px;height:28px;display:flex;align-items:center;justify-content:center;color:#8d99ad;font-size:11px}
+.panel-mockup-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;border:1px solid #273144;background:#0b111d;color:#edf1f8}
+.panel-mockup-btn.primary{background:var(--blue);color:#07101c;border-color:var(--blue)}
+.panel-mockup-btn.good{background:var(--green);color:#07101c;border-color:var(--green)}
+.panel-hint{color:var(--muted);font-size:12px;margin-top:12px;padding:10px;background:var(--surface2);border-radius:8px;border:1px dashed var(--border)}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">AI 音效生成 · 真实案例</span>
+    <h1>generate-game-<span class="gold">sfx</span></h1>
+    <div class="subtitle">以下所有 prompt 和音频均为本项目真实产出，非示例数据</div>
+  </div>
+
+  <h2>真实案例：Prompt → 音频</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">每个卡片展示 generation-plan.json 中的真实 prompt 和 resources/audio/sfx/ 中的真实 MP3。点击播放按钮试听。</p>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterSfx('all',this)">全部</button>
+    <button class="filter-btn" onclick="filterSfx('ui',this)">UI 交互</button>
+    <button class="filter-btn" onclick="filterSfx('combat',this)">战斗</button>
+    <button class="filter-btn" onclick="filterSfx('prog',this)">养成/抽卡</button>
+  </div>
+
+  <div class="sfx-list" id="sfxList"></div>
+
+  <h2>Web 管理面板（panel.py 界面还原）</h2>
+  <div class="panel-section">
+    <p>运行 <code style="background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px">python scripts/audition.py</code> 后，浏览器会打开以下界面（端口 5188）。下方是面板的真实布局还原：</p>
+    <div class="panel-mockup">
+      <div class="panel-mockup-header">
+        <h3>battle-start</h3>
+        <div class="panel-mockup-tags">
+          <span class="panel-mockup-tag">sfx</span>
+          <span class="panel-mockup-tag">P0</span>
+          <span class="panel-mockup-tag ready">已接入</span>
+          <span class="panel-mockup-tag">3 候选</span>
+          <span class="panel-mockup-tag ready">已部署</span>
+        </div>
+      </div>
+      <div class="panel-mockup-body">
+        <div style="color:#8d99ad;font-size:12px;margin-bottom:8px">输出：<code style="color:#59b7ff">resources/audio/sfx/battle-start.mp3</code> · 目标时长：1.5s</div>
+        <div style="color:#8d99ad;font-size:12px;margin-bottom:10px">prompt: Modern MOBA esports match start stinger, heavy sub bass impact...</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="panel-mockup-btn primary">为此项追加生成</button>
+          <button class="panel-mockup-btn good">部署此项</button>
+        </div>
+        <div class="panel-mockup-row" style="font-weight:500;color:#8d99ad">
+          <span>候选</span><span>原始</span><span>后处理</span><span>操作</span>
+        </div>
+        <div class="panel-mockup-row">
+          <span style="color:#b8c1d4;font-size:11px">20260421-001-v1-pi50.mp3<br>生成候选 · pi=0.5</span>
+          <div class="panel-mockup-audio">▶ audio</div>
+          <div class="panel-mockup-audio">▶ audio</div>
+          <div style="display:flex;gap:4px"><button class="panel-mockup-btn">选定</button><button class="panel-mockup-btn" style="color:#ffb4b4">删除</button></div>
+        </div>
+        <div class="panel-mockup-row" style="outline:2px solid var(--green);outline-offset:-2px;border-radius:6px">
+          <span style="color:#b8c1d4;font-size:11px">deployed-current.mp3<br>已部署备份</span>
+          <div class="panel-mockup-audio">▶ audio</div>
+          <div class="panel-mockup-audio">▶ audio</div>
+          <div style="display:flex;gap:4px"><button class="panel-mockup-btn">选定</button><button class="panel-mockup-btn" style="color:#ffb4b4">删除</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-hint">
+      💡 面板功能：批量生成候选 · 原始/后处理并排试听 · 选定最终候选 · 删除不满意版本 · 一键部署到游戏 · 导入已部署文件做 A/B 对比
+    </div>
+  </div>
+
+  <div class="foot">
+    数据来源：tools/sfx-pipeline/generation-plan.json · 音频来源：resources/audio/sfx/ · 技能路径：skills/generate-game-sfx/
+  </div>
+</div>
+
+<script>
+const SFX_DATA = [
+  {id:"battle-start",cat:"combat",pri:"P0",dur:"1.5s",prompt:"Modern MOBA esports match start stinger, heavy sub bass impact, cold metallic digital drum hits, rising synthetic brass, intense arena energy, about 1.5 seconds, no voice, no music loop."},
+  {id:"ban",cat:"combat",pri:"P0",dur:"0.6s",prompt:"Decisive MOBA hero ban sound, heavy metallic chain break, deep sub bass thud, short ominous digital rattle, cold esports interface style, about 0.6 seconds, no voice, no music."},
+  {id:"pick",cat:"combat",pri:"P0",dur:"0.45s",prompt:"Champion pick lock-in sound for a modern MOBA esports draft, sharp metallic clang, rising crystalline digital seal, confident and ceremonial, about 0.45 seconds, no voice, no music."},
+  {id:"click",cat:"ui",pri:"P0",dur:"0.12s",prompt:"Very soft modern UI button press, tiny low-volume rubber key tap with warm low-mid body, dark rounded contact, dry and clean, about 0.12 seconds, no sharp click, no tick, no beep, no chime."},
+  {id:"confirm",cat:"ui",pri:"P0",dur:"0.35s",prompt:"Soft modern esports UI confirmation cue, gentle warm glassy two-note rise, rounded digital bell with muted high frequencies, subtle low-mid body, short smooth fade, satisfying but calm, about 0.35 seconds."},
+  {id:"card-flip",cat:"ui",pri:"P0",dur:"0.4s",prompt:"Soft tactical card reveal sound, matte paper card flip with a muted low-mid digital landing, smooth and rounded, premium but calm esports UI texture, about 0.4 seconds."},
+  {id:"victory-sting",cat:"combat",pri:"P0",dur:"2.5s",prompt:"Triumphant esports victory sting, powerful synthetic brass rise, bright crystalline top end, deep bass hit, arena celebration energy, about 2.5 seconds, no voice, no long music loop."},
+  {id:"defeat-sting",cat:"combat",pri:"P0",dur:"2s",prompt:"Professional esports defeat sting, controlled descending electronic brass, low digital resonance, somber but not harsh, clean ending with slight hope, about 2 seconds, no voice."},
+  {id:"kill",cat:"combat",pri:"P1",dur:"0.35s",prompt:"MOBA elimination confirmation sound, sharp metallic digital impact, fast upward accent, clean esports broadcast style, powerful but short, about 0.35 seconds, no voice."},
+  {id:"tower",cat:"combat",pri:"P1",dur:"0.8s",prompt:"MOBA tower destruction sound, heavy digital stone collapse, deep bass impact, metallic debris, satisfying objective destroyed feedback, about 0.8 seconds, no voice, no music."},
+  {id:"coin",cat:"prog",pri:"P1",dur:"0.45s",prompt:"Esports game currency pickup sound, clean cold metallic coin chime, short crystalline sparkle, digital wallet reward feeling, about 0.45 seconds, no voice, no music."},
+  {id:"level-up",cat:"prog",pri:"P1",dur:"1.4s",prompt:"Esports RPG level up fanfare, rising metallic bell arpeggio, sub bass thump, layered synthetic brass climb, bright crystalline release, about 1.4 seconds, no voice."},
+  {id:"ssr-reveal",cat:"prog",pri:"P1",dur:"2s",prompt:"Legendary card reveal sound, golden esports reward burst with deep bass, bright synth brass, and sparkling metallic tail, about 2 seconds, no voice."},
+  {id:"sr-reveal",cat:"prog",pri:"P1",dur:"1s",prompt:"Rare card reveal sound for a premium collectible esports UI, soft blue-purple aura bloom with a warm low-mid reveal pulse and smooth rounded landing, elegant but not flashy, about 1 second."},
+  {id:"crowd-cheer",cat:"combat",pri:"P0",dur:"3s",prompt:"Short esports arena crowd cheer burst, processed stadium audience roar, bright celebration energy, broadcast quality, punchy and clean, about 3 seconds, no announcer voice."},
+  {id:"hover",cat:"ui",pri:"P0",dur:"0.1s",prompt:"Very soft UI hover sound, tiny warm low-mid digital shimmer, barely audible, smooth and dark, about 0.1 seconds, no bright top end, no sharp transient."},
+];
+
+const CAT_LABEL = {ui:"UI 交互",combat:"战斗",prog:"养成/抽卡"};
+const audioPath = "../../../resources/audio/sfx/";
+
+function render(filter){
+  const list = document.getElementById('sfxList');
+  const items = filter==='all' ? SFX_DATA : SFX_DATA.filter(s=>s.cat===filter);
+  list.innerHTML = items.map(s=>`
+    <div class="sfx-card" data-cat="${s.cat}">
+      <div class="sfx-head">
+        <span class="sfx-id">${s.id}</span>
+        <span class="tag tag-${s.pri.toLowerCase()}">${s.pri}</span>
+        <span class="tag tag-${s.cat}">${CAT_LABEL[s.cat]}</span>
+        <span class="duration">⏱ ${s.dur}</span>
+      </div>
+      <div class="sfx-prompt">${s.prompt}</div>
+      <div class="sfx-player">
+        <audio controls preload="none" src="${audioPath}${s.id}.mp3"></audio>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterSfx(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render(cat);
+}
+
+render('all');
+</script>
+</body>
+</html>

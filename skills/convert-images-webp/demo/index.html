@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>convert-images-webp · 技能展示</title>
+<style>
+:root{
+  --bg:#0a0e17; --surface:#1a2235; --surface2:#243049;
+  --blue:#4ea8de; --gold:#f0c040; --text:#e8eaf0; --muted:#8892a4;
+  --border:#2a3548; --green:#5dcaa5; --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:32px 20px}
+.wrap{max-width:860px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:20px 0 8px;color:var(--gold)}
+p{margin-bottom:12px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+code{background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:"Consolas",monospace;font-size:13px}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;color:var(--text);padding:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.flow-step{background:var(--surface2);border:1px solid var(--blue);color:var(--text);padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--surface2);color:var(--blue);font-weight:500}
+td code{font-size:12px}
+.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}
+.stat{text-align:center}
+.stat .num{font-size:28px;font-weight:600;color:var(--gold)}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">图片处理</span>
+    <h1>convert-images-<span class="gold">webp</span></h1>
+    <div class="subtitle">批量把 PNG/JPEG/BMP 图片压缩为优化的 WebP 格式</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">1</div><div class="lbl">个脚本搞定全部</div></div>
+    <div class="stat"><div class="num">60-80%</div><div class="lbl">体积缩减</div></div>
+    <div class="stat"><div class="num">3→1</div><div class="lbl">合并三个旧脚本</div></div>
+  </div>
+
+  <h2>解决什么痛点</h2>
+  <div class="card">
+    <p>游戏项目里有大量 PNG/JPEG 美术资源（背景图、明信片、立绘、UI 贴图），体积大、加载慢。手动一个个转 WebP 既慢又容易漏。</p>
+    <p>这个技能用<strong>一个参数化脚本</strong>替代原来分散的 <code>convert_city_bg.py</code> / <code>convert_postcards.py</code> / <code>convert_showcase.py</code>，通过配置文件控制尺寸、质量、透明通道处理、是否删原图，幂等可反复执行。</p>
+  </div>
+
+  <h2>工作流程</h2>
+  <div class="flow">
+    <div class="flow-step">扫描目录<br><small>PNG/JPEG/BMP</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">读取配置<br><small>尺寸/质量/扁平化</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Pillow 压缩<br><small>缩放+WebP编码</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">可选删原图<br><small>幂等跳过已有</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">输出报告<br><small>体积对比</small></div>
+  </div>
+
+  <h2>快速使用</h2>
+  <pre><code># 安装到目标项目
+python scripts/install_pipeline.py --target mygame/tools/webp-converter
+
+# 配置
+cp config.example.yml config.yml
+
+# 预览（不实际转换）
+python scripts/convert_webp.py --dry-run
+
+# 正式转换
+python scripts/convert_webp.py
+
+# 指定目录和参数
+python scripts/convert_webp.py --dir assets/bg --quality 78 --max-edge 1280</code></pre>
+
+  <h2>配置项速查</h2>
+  <table>
+    <tr><th>资产类型</th><th>max_edge</th><th>quality</th><th>flatten_bg</th><th>delete</th></tr>
+    <tr><td>全屏背景图</td><td><code>1920</code></td><td><code>82</code></td><td>暗色 <code>[10,14,23]</code></td><td>true</td></tr>
+    <tr><td>明信片/插画</td><td><code>1280</code></td><td><code>78</code></td><td>白色 <code>[255,255,255]</code></td><td>true</td></tr>
+    <tr><td>角色立绘</td><td><code>1280</code></td><td><code>82</code></td><td>—</td><td>true</td></tr>
+    <tr><td>透明 UI 贴图</td><td><code>512</code></td><td><code>85</code></td><td>保留 RGBA</td><td>false</td></tr>
+  </table>
+
+  <h2>核心特性</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>幂等执行</h3>
+      <p>已存在同名 WebP 会自动跳过，可反复运行不重复处理。</p>
+    </div>
+    <div class="card">
+      <h3>透明通道处理</h3>
+      <p>RGBA 图片可扁平到指定纯色底，避免暗色 UI 上的渲染异常。</p>
+    </div>
+    <div class="card">
+      <h3>显式重命名</h3>
+      <p>通过 <code>rename_map</code> 可把中文文件名映射为英文 slug。</p>
+    </div>
+    <div class="card">
+      <h3>体积报告</h3>
+      <p>转换后输出每张图的体积对比和总缩减百分比。</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    技能路径: skills/convert-images-webp/ · 依赖: Pillow · 语言: Python
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,143 @@
+# =================================================================
+# Style Bible — SFX 风格圣经（全局锚点）
+# 每条 prompt 都会自动拼接当前 slot 对应风格的 descriptors / forbidden。
+# 换项目时只改这一份即可。
+# =================================================================
+
+project: "KPL传奇之路 · 王者荣耀电竞经营"
+version: "1.0"
+
+# ------------------------------------------------------------
+# 三套风格 α / β / γ（混搭方案 δ：UI→α / 养成→β / 战斗→γ）
+# ------------------------------------------------------------
+styles:
+
+  alpha:
+    name: "VALORANT-UI"
+    descriptors:
+      - "minimal and precise"
+      - "crisp high-frequency transient click"
+      - "very short reverb tail (50-120ms)"
+      - "mechanical futuristic interface"
+      - "sleek digital tech"
+    references:
+      - "VALORANT menu interaction sounds"
+      - "Cyberpunk 2077 quickhack UI"
+    forbidden:
+      - "warm fuzzy organic textures"
+      - "wooden or paper textures"
+      - "long washy reverb tail"
+      - "choir or orchestral pad"
+    eq_contour:
+      hp_hz: 100
+      lp_hz: 18000
+      presence_boost_db: 3.0
+      presence_freq_hz: 6000
+
+  beta:
+    name: "Genshin-Progression"
+    descriptors:
+      - "warm and magical"
+      - "crystalline bell chime cluster"
+      - "gentle ascending melodic sweep"
+      - "subtle choir pad underneath"
+      - "enchanted fantasy feel"
+    references:
+      - "Genshin Impact level-up"
+      - "Honkai Star Rail relic upgrade"
+      - "Zelda Breath of the Wild shrine clear"
+    forbidden:
+      - "harsh industrial digital"
+      - "metallic screech"
+      - "8-bit chiptune"
+      - "dry mechanical clicks"
+    eq_contour:
+      hp_hz: 60
+      lp_hz: 16000
+      presence_boost_db: 2.0
+      presence_freq_hz: 4000
+      low_mud_cut_db: -2.0
+      low_mud_freq_hz: 250
+
+  gamma:
+    name: "LoL-Esports"
+    # 同一风格覆盖 UI 与仪式感 SFX：
+    #   - 冷金属蓝调（cold metallic blue）是 LoL 客户端 UI 的标志
+    #   - 仪式感 SFX 保留深低频与 brass + 合成的质感
+    # slot 的 description 决定当前偏 UI 还是偏 Cinematic
+    descriptors:
+      - "esports tournament broadcast tone"
+      - "cold metallic blue digital tech"
+      - "precise electronic with cinematic weight"
+    references:
+      - "League of Legends client UI"
+      - "Honor of Kings (王者荣耀) client UI"
+      - "LoL champion select confirm"
+      - "KPL opening ceremony sting"
+    forbidden:
+      - "cute bouncy cartoon"
+      - "8-bit chiptune"
+      - "warm fuzzy organic"
+      - "wooden or paper textures"
+    # 注：因 γ 覆盖 UI + cinematic，EQ contour 按 category 动态调整
+    # （master.py 根据 slot.category 选择不同的 per-category 覆盖）
+    eq_contour:
+      hp_hz: 60
+      lp_hz: 16000
+      presence_boost_db: 1.5
+      presence_freq_hz: 4500
+    # 针对 category 的 EQ 覆盖（可选）
+    eq_overrides:
+      ui:
+        hp_hz: 120          # UI 砍掉低频更干净
+        lp_hz: 18000
+        presence_boost_db: 3.0
+        presence_freq_hz: 6000
+      combat:
+        hp_hz: 40
+        lp_hz: 14000
+        sub_boost_db: 2.0
+        sub_freq_hz: 80
+        presence_boost_db: 1.5
+        presence_freq_hz: 3500
+      progression:
+        hp_hz: 60
+        lp_hz: 15000
+        sub_boost_db: 1.0
+        sub_freq_hz: 100
+        presence_boost_db: 2.0
+        presence_freq_hz: 4500
+
+# ------------------------------------------------------------
+# 响度与真峰值目标（按场景类别分组）
+# ------------------------------------------------------------
+loudness:
+  ui:
+    target_lufs: -16
+    true_peak_dbfs: -1.5
+  combat:
+    target_lufs: -14
+    true_peak_dbfs: -1.0
+  progression:
+    target_lufs: -15
+    true_peak_dbfs: -1.2
+
+# ------------------------------------------------------------
+# 全局硬禁止（任何 slot 都会自动加进 prompt 尾部）
+# ------------------------------------------------------------
+global_forbidden:
+  - "8-bit chiptune style"
+  - "cartoonish whistles"
+  - "organic animal sounds (bird, dog, cat)"
+  - "dial-up modem or fax tones"
+  - "distortion or digital clipping"
+  - "human speech or vocals"
+
+# ------------------------------------------------------------
+# 输出格式
+# ------------------------------------------------------------
+output:
+  format: mp3
+  bitrate: "192k"
+  sample_rate: 44100
+  channels: 2

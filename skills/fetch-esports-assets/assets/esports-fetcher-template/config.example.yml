@@ -1,0 +1,16 @@
+# fetch-esports-assets 配置示例
+
+base_url: "https://www.wanplus.cn"
+game: "kog"              # kog = 王者荣耀
+game_id: 6               # wanplus 内部 game id
+ranking_page: "/kog/ranking"
+ajax_team_url: "/ajax/detailranking"
+
+team_pages: 4             # 抓几页战队排行
+output_dir: "../resources"
+teams_subdir: "teams"
+players_subdir: "players"
+mapping_file: "wanplus_mapping.json"
+
+delay_seconds: 0.5        # 请求间隔（防封）
+user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"

@@ -1,0 +1,6 @@
+.env
+raw/
+processed/
+deployments.json
+__pycache__/
+*.pyc

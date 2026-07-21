@@ -1,0 +1,96 @@
+# BGM Prompts — 每个场景的音乐生成提示词模板
+#
+# 每个槽位包含：
+#   type: 音乐类型分类
+#   description: 给 Suno/Udio 的英文 prompt
+#   description_zh: 中文说明（仅供人类参考）
+#   duration: 建议时长
+#   bpm: 建议节拍
+#   loop: 是否需要无缝循环
+#   output: 部署到游戏的目标文件名
+
+slots:
+
+  menu:
+    type: ambient_theme
+    description: >
+      Esports lobby menu theme, deep electronic ambient pads, slow
+      cinematic build, 70 BPM, futuristic but welcoming, no vocals,
+      90 seconds, seamless loop, cinematic production quality
+    description_zh: "标题界面，沉稳电竞氛围，电子合成pad+轻节拍"
+    duration: 90
+    bpm: 70
+    loop: true
+    output: menu.mp3
+
+  home:
+    type: management_theme
+    description: >
+      Warm esports management game home theme, synth pads + pluck melody,
+      90 BPM, uplifting but calm, 120 seconds, seamless loop, modern
+      electronic production, no vocals
+    description_zh: "基地主界面，轻松管理向，钢琴+电子pad+轻弹指节拍"
+    duration: 120
+    bpm: 90
+    loop: true
+    output: home.mp3
+
+  bp:
+    type: tension_theme
+    description: >
+      Pre-match strategic tension, slow build-up 70 BPM, heartbeat sub-bass,
+      ticking clock, minimal synth, cinematic esports draft, 120 seconds,
+      seamless loop, rising tension
+    description_zh: "BP选人阶段，紧张有序，电子鼓+弦乐pad+倒计时递进感"
+    duration: 120
+    bpm: 70
+    loop: true
+    output: bp.mp3
+
+  battle:
+    type: combat_theme
+    description: >
+      Intense esports match arena music, 125 BPM, hybrid orchestral + EDM
+      drops, driving percussion, rising tension chorus, 120 seconds, seamless
+      loop with clean loop point, no vocals
+    description_zh: "详细比赛，激烈对战，重鼓+电子bass+管弦冲击"
+    duration: 120
+    bpm: 125
+    loop: true
+    output: battle.mp3
+
+  explore:
+    type: exploration_theme
+    description: >
+      Chinese lo-fi city exploration theme, guzheng samples + lo-fi beat,
+      80 BPM, relaxing travel mood, 100 seconds, seamless loop, oriental
+      electronic chill, no vocals
+    description_zh: "城市探索，轻松中国风电子，古筝采样+lo-fi beat"
+    duration: 100
+    bpm: 80
+    loop: true
+    output: explore.mp3
+
+  victory:
+    type: sting
+    description: >
+      Triumphant cinematic victory sting, 5 seconds, brass rise + cymbal
+      crash + electronic hit, esports arena fanfare, highly compressed,
+      epic and uplifting, no vocals
+    description_zh: "胜利，短促激昂，号角+管弦+电子beat爆发"
+    duration: 5
+    bpm: 0
+    loop: false
+    output: victory.mp3
+
+  defeat:
+    type: sting
+    description: >
+      Somber cinematic defeat sting, 4 seconds, minor piano + low strings,
+      not too heavy, ends on a subtle upward note suggesting retry,
+      controlled dynamics, no vocals
+    description_zh: "失败，低沉遗憾，缓慢钢琴+低弦，最后升调暗示重新来过"
+    duration: 4
+    bpm: 0
+    loop: false
+    output: defeat.mp3

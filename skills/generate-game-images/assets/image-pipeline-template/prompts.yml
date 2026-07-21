@@ -1,0 +1,16 @@
+slots:
+  home_bg:
+    description: >-
+      Wide home-screen background: a futuristic esports arena entrance at
+      night, glowing LED ribbons, empty central area reserved for menu cards.
+    aspect_ratio: "16:9"
+  battle_bg:
+    description: >-
+      Wide tactical battle-screen background: elevated view of a stylized MOBA
+      arena with blue and red energy lanes, central action area kept subdued.
+    aspect_ratio: "16:9"
+  postcard_city:
+    description: >-
+      Collectible travel postcard illustration: a riverfront modern skyline at
+      blue hour, warm reflections and restrained festival illumination.
+    aspect_ratio: "4:3"

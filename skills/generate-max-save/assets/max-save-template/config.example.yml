@@ -1,0 +1,23 @@
+# generate-max-save 配置示例
+
+# 游戏数据根目录（相对脚本所在 scripts/ 的上级）
+# 指向包含 teams.js / cities.js / balance.js 的目录
+data_root: "../js/data"
+
+# 属性系统
+stat_keys: ["操作", "意识", "对线", "配合", "抗压", "心态"]
+max_stat: 99
+max_level: 60
+max_star: 10
+
+# 资源上限
+max_gold: 999999
+max_fans: 999999
+max_fame: 9999
+max_fragments: 999
+max_training_exp: 999999
+
+# 默认战队与输出
+default_team: "wolves"
+output_path: "../saves/max_save.json"
+save_version: 1

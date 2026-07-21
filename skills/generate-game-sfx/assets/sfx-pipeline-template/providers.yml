@@ -1,0 +1,15 @@
+# =================================================================
+# Provider 配置（API 与默认参数）
+# =================================================================
+
+providers:
+
+  elevenlabs:
+    api_key_env: ELEVENLABS_API_KEY
+    endpoint: "https://api.elevenlabs.io/v1/sound-generation"
+    # prompt_influence: 0-1，越大越严格遵循 prompt（0.3 偏自由，0.7 偏严格）
+    # 每槽位默认生成 3 条不同 prompt_influence 的候选
+    # 5 档覆盖自由→严格的完整范围，再抽时更容易出差异化候选
+    prompt_influence_variants: [0.25, 0.40, 0.55, 0.70, 0.85]
+    role: primary
+    notes: "Stage 0 主力 provider。用于 UI / 战斗 / 养成 SFX 的全覆盖。"

@@ -1,0 +1,42 @@
+# Environment & secrets
+.env
+
+# Node
+node_modules/
+package-lock.json
+
+# Generated data (runtime artifacts)
+data/images/
+data/audio/
+data/sprite-demo/
+data/model-comparison/
+data/test-images/
+
+# SFX pipeline runtime (generated candidates & mastered audio)
+sfx-pipeline/cache/
+sfx-pipeline/mastered/
+sfx-pipeline/__pycache__/
+sfx-pipeline/scripts/__pycache__/
+
+# Keep empty dirs
+!sfx-pipeline/cache/.gitkeep
+!sfx-pipeline/mastered/.gitkeep
+
+# OS files
+Thumbs.db
+.DS_Store
+*.tmp
+*.bak
+
+# Editor
+.vscode/
+.idea/
+
+# Logs & runtime
+*.log
+.hub.*
+.libtv/
+
+# Python cache
+__pycache__/
+*.pyc

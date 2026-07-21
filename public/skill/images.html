@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-game-images · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+.model-section{background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:20px;margin-bottom:20px}
+.model-picker{position:relative}
+.model-search{width:100%;background:#0a0f19;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:13px;margin-bottom:8px}
+.model-search:focus{outline:none;border-color:var(--gold)}
+.model-list{max-height:220px;overflow-y:auto;background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:4px;display:none;position:absolute;width:100%;z-index:10}
+.model-list.show{display:block}
+.model-item{padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px}
+.model-item:hover{background:var(--surface2)}
+.model-item.selected{background:rgba(240,192,64,0.15);color:var(--gold)}
+.model-item .name{font-weight:500}
+.model-item .cat{color:var(--muted);font-size:11px;background:var(--surface);padding:2px 6px;border-radius:8px}
+.model-item .desc{color:var(--muted);font-size:11px;flex:1}
+.model-selected{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0a0f19;border:1px solid var(--gold);border-radius:8px;cursor:pointer;font-size:13px}
+.model-selected .name{font-weight:500;color:var(--gold)}
+.model-selected .arrow{margin-left:auto;color:var(--muted)}
+.size-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.size-btn{padding:4px 10px;border-radius:12px;font-size:11px;background:#0a0f19;border:1px solid var(--border);color:var(--muted);cursor:pointer}
+.size-btn.active{border-color:var(--gold);color:var(--gold)}
+.gen-section{background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:20px;margin:24px 0}
+.gen-form{display:grid;gap:16px;margin-top:16px}
+.gen-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gen-row label{color:var(--muted);font-size:13px;min-width:80px}
+.gen-row input[type="text"]{flex:1;min-width:250px;background:#0a0f19;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:13px;font-family:Consolas,monospace}
+.gen-result{margin-top:20px;display:none}
+.gen-result.show{display:block}
+.gen-result img{max-width:100%;border-radius:8px;border:1px solid var(--border)}
+.gen-status{color:var(--gold);font-size:13px;min-height:20px}
+.gen-error{color:var(--red);font-size:13px;margin-top:8px}
+.env-warn{background:rgba(255,123,123,0.08);border:1px solid var(--red);border-radius:8px;padding:12px;color:var(--red);font-size:13px;margin-bottom:16px}
+.img-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.img-grid{grid-template-columns:1fr}}
+.img-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.img-card:hover{border-color:var(--blue)}
+.img-card img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;background:var(--surface2)}
+.img-body{padding:14px}
+.img-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.img-id{font-family:Consolas,monospace;font-size:14px;font-weight:500}
+.img-tag{padding:2px 8px;border-radius:12px;font-size:11px;background:rgba(78,168,222,0.15);color:var(--blue)}
+.img-prompt{background:#0a0f19;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;color:var(--muted);line-height:1.5;font-family:Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:28px">
+    <span class="badge b-gold">AI 美术生成 · 真实案例 + 交互试用</span>
+    <h1 style="font-size:26px;font-weight:600;margin-top:12px">generate-game-<span class="gold">images</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:14px">汇云图片API（12+ 模型）· Pillow 优化转 WebP</div>
+  </div>
+
+  <!-- 模型选择器 -->
+  <div class="model-section">
+    <h2 style="color:var(--blue);margin:0 0 8px">选择模型（12+ 可用）</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 12px">从汇云 API 文档中提取的可用模型，支持搜索和按分类筛选。</p>
+    <div id="envWarn"></div>
+    <div class="model-picker">
+      <div class="model-selected" id="modelSelected" onclick="toggleModelList()">
+        <span class="name" id="selectedName">gpt-image-2</span>
+        <span class="cat" id="selectedCat">OpenAI</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="model-list" id="modelList">
+        <input type="text" class="model-search" id="modelSearch" placeholder="搜索模型名..." onclick="event.stopPropagation()">
+        <div id="modelItems"></div>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label style="color:var(--muted);font-size:12px">尺寸：</label>
+      <div class="size-row" id="sizeRow"></div>
+    </div>
+  </div>
+
+  <!-- 交互生成区 -->
+  <div class="gen-section">
+    <h2 style="color:var(--blue)">交互试用：输入 Prompt → 生成图片</h2>
+    <p style="color:var(--muted);font-size:13px">输入图片描述，点击生成，后端代理调用汇云 API 返回真实图片。</p>
+    <div class="gen-form">
+      <div class="gen-row">
+        <label>Prompt</label>
+        <input type="text" id="genPrompt" placeholder="Stylized anime ink-painting map of a city..." value="Stylized hand-drawn anime ink-painting map of a futuristic esports arena city, bird's eye view, neon lights, clean center, 4:3">
+      </div>
+      <div class="gen-row">
+        <button class="btn primary" id="genBtn" onclick="generateImage()">生成图片</button>
+        <span class="gen-status" id="genStatus"></span>
+      </div>
+    </div>
+    <div class="gen-result" id="genResult">
+      <div style="color:var(--green);font-size:13px;font-weight:500;margin-bottom:8px">✓ 生成成功 · <span id="genModelLabel"></span></div>
+      <img id="genImage" alt="generated image">
+      <div style="margin-top:8px"><a class="btn" id="genDownload" download="generated-image.png">下载图片</a></div>
+    </div>
+    <div class="gen-error" id="genError"></div>
+  </div>
+
+  <h2 style="color:var(--blue)">真实案例：Prompt → 已生成图片</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">数据来自 image-pipeline/prompts.yml，图片来自 resources/bg/cities/</p>
+  <div class="img-grid" id="imgGrid"><div style="color:var(--muted);text-align:center;padding:40px">加载中...</div></div>
+
+  <div class="foot">数据来源：tools/image-pipeline/prompts.yml · 图片来源：resources/bg/cities/ · API：汇云图片API（12+ 模型）</div>
+</div>
+<script>
+let allModels = [];
+let currentModel = null;
+
+async function init(){
+  try{
+    const env=await fetch('/api/env/status').then(r=>r.json());
+    if(!env.huiyun){
+      document.getElementById('envWarn').innerHTML='⚠️ 汇云 API Key 未配置。请在 .env 中设置 HUIYUN_API_KEY 后重启服务。';
+      document.getElementById('genBtn').disabled=true;
+    }
+  }catch{}
+
+  try{
+    allModels = (await fetch('/api/image-models').then(r=>r.json())).models || [];
+    if(allModels.length){
+      currentModel = allModels[0];
+      renderSelected();
+      renderModelList();
+      renderSizes();
+    }
+  }catch(err){console.error('Failed to load models:',err)}
+
+  try{
+    const data=await fetch('/api/cases/images').then(r=>r.json());
+    document.getElementById('imgGrid').innerHTML=(data.cases||[]).map(d=>`
+      <div class="img-card">
+        <img src="/api/assets/${d.assetPath}" alt="${d.name}" loading="lazy" onerror="this.style.display='none'">
+        <div class="img-body">
+          <div class="img-head"><span class="img-id">${d.id}</span><span class="img-tag">${d.name}</span><span class="img-tag">4:3</span></div>
+          <div class="img-prompt">${d.prompt}</div>
+        </div>
+      </div>`).join('');
+  }catch(err){document.getElementById('imgGrid').innerHTML=`<div style="color:var(--red)">加载失败：${err.message}</div>`}
+}
+
+function renderSelected(){
+  if(!currentModel)return;
+  document.getElementById('selectedName').textContent=currentModel.name;
+  document.getElementById('selectedCat').textContent=currentModel.category;
+  document.getElementById('modelSelected').onclick=toggleModelList;
+}
+
+function renderModelList(filter=''){
+  const q=filter.toLowerCase().trim();
+  const items=allModels.filter(m=>!q||m.id.toLowerCase().includes(q)||m.name.toLowerCase().includes(q)||m.desc.toLowerCase().includes(q)||m.category.toLowerCase().includes(q));
+  document.getElementById('modelItems').innerHTML=items.map(m=>`
+    <div class="model-item ${m.id===currentModel?.id?'selected':''}" onclick="selectModel('${m.id}')">
+      <span class="name">${m.name}</span>
+      <span class="cat">${m.category}</span>
+      <span class="desc">${m.desc}</span>
+    </div>
+  `).join('');
+}
+
+function selectModel(id){
+  currentModel=allModels.find(m=>m.id===id);
+  renderSelected();
+  renderSizes();
+  document.getElementById('modelList').classList.remove('show');
+}
+
+function toggleModelList(){
+  document.getElementById('modelList').classList.toggle('show');
+  if(document.getElementById('modelList').classList.contains('show')){
+    document.getElementById('modelSearch').focus();
+  }
+}
+
+document.addEventListener('click',e=>{
+  const picker=document.querySelector('.model-picker');
+  if(picker&&!picker.contains(e.target))document.getElementById('modelList').classList.remove('show');
+});
+
+document.getElementById('modelSearch').addEventListener('input',e=>renderModelList(e.target.value));
+document.getElementById('modelSearch').addEventListener('click',e=>e.stopPropagation());
+
+function renderSizes(){
+  const sizes=currentModel?.size||['1024x1024'];
+  document.getElementById('sizeRow').innerHTML=sizes.map((s,i)=>`<div class="size-btn ${i===0?'active':''}" onclick="selectSize(this,'${s}')">${s}</div>`).join('');
+  window.selectedSize=sizes[0];
+}
+
+function selectSize(el,size){
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  window.selectedSize=size;
+}
+
+async function generateImage(){
+  const prompt=document.getElementById('genPrompt').value.trim();
+  const model=currentModel?.id||'gpt-image-2';
+  const size=window.selectedSize||'1024x1024';
+  const btn=document.getElementById('genBtn'),status=document.getElementById('genStatus'),result=document.getElementById('genResult'),error=document.getElementById('genError');
+  if(!prompt){error.textContent='请输入 prompt';return}
+  error.textContent='';result.classList.remove('show');btn.disabled=true;
+  status.textContent=`正在发送生成请求...`;
+  try{
+    const resp=await fetch('/api/generate/images',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,model,size})});
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error||`HTTP ${resp.status}`)}
+    const data=await resp.json();
+    if(data.jobId){saveJob(data.jobId,'image',{prompt,model,size});pollJob(data.jobId);}
+  }catch(err){status.textContent='';error.textContent=`生成失败：${err.message}`}
+}
+
+// === Job 轮询状态管理 ===
+function saveJob(jobId,type,params){try{localStorage.setItem('pendingJob',JSON.stringify({jobId,type,params,startTime:Date.now()}))}catch{}}
+function clearJob(){try{localStorage.removeItem('pendingJob')}catch{}}
+function getPendingJob(){try{const r=localStorage.getItem('pendingJob');return r?JSON.parse(r):null}catch{return null}}
+
+async function pollJob(jobId){
+  const btn=document.getElementById('genBtn'),status=document.getElementById('genStatus'),result=document.getElementById('genResult'),error=document.getElementById('genError');
+  btn.disabled=true;result.classList.remove('show');error.textContent='';
+  const poll=async()=>{
+    try{
+      const job=await fetch(`/api/job/${jobId}`).then(r=>r.json());
+      if(job.status==='running'){status.textContent=`生成中... (${Math.round(job.elapsed/1000)}s)`;setTimeout(poll,2000);}
+      else if(job.status==='completed'){
+        clearJob();
+        if(job.result?.imageUrl){
+          document.getElementById('genImage').src=job.result.imageUrl;
+          document.getElementById('genDownload').href=job.result.imageUrl;
+          document.getElementById('genModelLabel').textContent=`Model: ${job.result.model} · ${Math.round(job.elapsed/1000)}s · ${Math.round((job.result.sizeBytes||0)/1024)}KB`;
+          result.classList.add('show');status.textContent='✓ 生成成功';
+        }
+        btn.disabled=false;
+      }else if(job.status==='failed'){clearJob();status.textContent='';error.textContent=`生成失败：${job.error}`;btn.disabled=false;}
+      else if(job.error==='Job not found'){clearJob();btn.disabled=false;}
+    }catch(err){clearJob();status.textContent='';error.textContent=`轮询失败：${err.message}`;btn.disabled=false;}
+  };
+  poll();
+}
+
+const _origInit=init;
+init=async function(){
+  await _origInit();
+  const pending=getPendingJob();
+  if(pending&&pending.type==='image'){
+    document.getElementById('genBtn').disabled=true;
+    document.getElementById('genResult').classList.remove('show');
+    document.getElementById('genStatus').textContent='恢复等待生成结果...';
+    pollJob(pending.jobId);
+  }
+};
+
+init();
+</script>
+</body>
+</html>

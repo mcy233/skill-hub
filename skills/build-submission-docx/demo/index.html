@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>build-submission-docx · 技能展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:32px 20px}
+.wrap{max-width:860px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:20px 0 8px;color:var(--gold)}
+p{margin-bottom:12px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+code{background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:"Consolas",monospace;font-size:13px}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;color:var(--text);padding:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.flow-step{background:var(--surface2);border:1px solid var(--blue);color:var(--text);padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}
+.stat{text-align:center}
+.stat .num{font-size:28px;font-weight:600;color:var(--gold)}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">文档排版</span>
+    <h1>build-submission-<span class="gold">docx</span></h1>
+    <div class="subtitle">Markdown → 专业 Word 提交文档（封面 + 中文排版润色）</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">2步</div><div class="lbl">模板生成 + 排版润色</div></div>
+    <div class="stat"><div class="num">CJK</div><div class="lbl">中文友好排版</div></div>
+    <div class="stat"><div class="num">封面</div><div class="lbl">自动生成品牌页</div></div>
+  </div>
+
+  <h2>解决什么痛点</h2>
+  <div class="card">
+    <p>比赛提交文档需要专业的 Word 排版：封面页、中文字体、首行缩进、行距、表格样式。Pandoc 直接转出来的 docx 排版粗糙，代码块和引用的中文会乱。</p>
+    <p>这个技能分两步：先用 <code>python-docx</code> 生成带封面和样式的参考模板，Pandoc 用它转换后，再用润色脚本统一正文/代码/引用/表格的排版。</p>
+  </div>
+
+  <h2>工作流程</h2>
+  <div class="flow">
+    <div class="flow-step">生成模板<br><small>封面+样式</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Pandoc 转换<br><small>MD→docx</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">排版润色<br><small>缩进+对齐</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">最终 docx<br><small>可直接提交</small></div>
+  </div>
+
+  <h2>快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target mygame/tools/docx-builder
+cp config.example.yml config.yml
+pip install -r requirements.txt
+
+# 1. 生成参考模板
+python scripts/build_reference_doc.py
+
+# 2. Pandoc 转换
+pandoc 提交资料.md -o draft.docx --reference-doc=submission-reference.docx
+
+# 3. 排版润色
+python scripts/polish_docx.py --input draft.docx --output final.docx</code></pre>
+
+  <h2>核心特性</h2>
+  <div class="grid">
+    <div class="card"><h3>自动封面</h3><p>主图 + 标题 + 团队名 + 标语，可配置全部文字和图片。</p></div>
+    <div class="card"><h3>中文排版</h3><p>两端对齐 + 2字符首行缩进 + 1.5行距 + 等线/黑体字体。</p></div>
+    <div class="card"><h3>样式分离</h3><p>代码块/引用/列表/表格保持左对齐，不套用正文缩进。</p></div>
+    <div class="card"><h3>表格统一</h3><p>所有表格统一 Table Grid 样式 + 可读字体大小。</p></div>
+  </div>
+
+  <div class="foot">技能路径: skills/build-submission-docx/ · 依赖: python-docx + Pandoc · 语言: Python</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+# geojson-to-svg-map 配置示例
+#
+# 这个工具支持任意 GeoJSON 源，不限于中国。
+# 换国家/地区只需改 geojson_url + lon_range + lat_range + markers。
+
+# GeoJSON 源（URL 或本地路径）
+# 中国省份: https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json
+# 美国州:   https://eric.clst.org/assets/wiki/uploads/Stuff/gz_2010_us_040_00_500k.json
+# 世界:     https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
+geojson_url: "https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json"
+
+# SVG 画布尺寸
+svg_width: 700
+svg_height: 560
+
+# 经纬度范围（决定投影区域，按目标地图设置）
+# 中国: lon [73, 136] lat [17, 55]
+# 美国: lon [-125, -66] lat [24, 50]
+# 欧洲: lon [-10, 40] lat [35, 70]
+lon_range: [73, 136]
+lat_range: [17, 55]
+
+# 输出路径
+output_svg: "../resources/ui/map.svg"
+
+# 底部标题文字
+title_text: "Distribution Map"
+title_color: "#3a6a9a"
+
+# 背景渐变色
+bg_gradient: ["#060e1a", "#0a1628"]
+sea_gradient: ["#0d1f3c", "#060e1a"]
+
+# 区域样式
+region_stroke: "#3a7ab5"
+region_opacity: 0.7
+simplify_step: 3        # 路径简化步长（越大文件越小，3 是平衡点）
+
+# 标记点（空=不计算标记，填入 {名称: [经度, 纬度]} 即可）
+# 可以是城市、门店、战队位置等任意坐标点
+markers: {}
+  # "北京": [116.4, 39.9]
+  # "上海": [121.5, 31.2]
+  # "New York": [-74.0, 40.7]
+
+# 区域配色（key 匹配 GeoJSON properties.name，_default 是兜底色）
+region_colors:
+  _default: "#1a4570"
+  # "北京市": "#2a5a8a"
+  # "California": "#2a5a8a"

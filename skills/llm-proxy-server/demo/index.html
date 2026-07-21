@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>llm-proxy-server · 技能展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:32px 20px}
+.wrap{max-width:860px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:20px 0 8px;color:var(--gold)}
+p{margin-bottom:12px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+code{background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:"Consolas",monospace;font-size:13px}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;color:var(--text);padding:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.flow-step{background:var(--surface2);border:1px solid var(--blue);color:var(--text);padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}
+.stat{text-align:center}
+.stat .num{font-size:28px;font-weight:600;color:var(--gold)}
+.stat .lbl{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--surface2);color:var(--blue);font-weight:500}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">AI 服务</span>
+    <h1>llm-proxy-<span class="gold">server</span></h1>
+    <div class="subtitle">通用 LLM API 代理服务（密钥服务端保管 + 密码门控 + 端点可配）</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">4</div><div class="lbl">个 API 端点</div></div>
+    <div class="stat"><div class="num">0</div><div class="lbl">客户端密钥暴露</div></div>
+    <div class="stat"><div class="num">可配</div><div class="lbl">端点前缀</div></div>
+  </div>
+
+  <h2>解决什么痛点</h2>
+  <div class="card">
+    <p>应用里要调 LLM API，但密钥不能放在前端——会被扒走。直接让前端调上游 API 又有跨域和密钥暴露问题。</p>
+    <p>这个技能提供一个通用的代理服务器：密钥留在服务端，客户端只调代理端点，可选密码门控防止滥用。兼容 OpenAI 格式，端点路径可配，可接任意模型。</p>
+  </div>
+
+  <h2>工作流程</h2>
+  <div class="flow">
+    <div class="flow-step">客户端<br><small>发聊天请求</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">代理服务器<br><small>验密码+转发</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">上游 LLM<br><small>OpenAI兼容</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">返回响应<br><small>客户端展示</small></div>
+  </div>
+
+  <h2>API 端点（前缀可通过 API_PREFIX 配置）</h2>
+  <table>
+    <tr><th>方法</th><th>路径</th><th>功能</th></tr>
+    <tr><td>GET</td><td><code>&lt;prefix&gt;/health</code></td><td>健康检查，返回配置状态</td></tr>
+    <tr><td>POST</td><td><code>&lt;prefix&gt;/unlock</code></td><td>验证代理密码</td></tr>
+    <tr><td>POST</td><td><code>&lt;prefix&gt;</code></td><td>代理转发聊天请求</td></tr>
+    <tr><td>GET</td><td><code>&lt;prefix&gt;/models</code></td><td>列出可用模型</td></tr>
+  </table>
+
+  <h2>快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target myapp/tools/llm-proxy
+cp .env.example .env  # 填入 API URL / KEY / MODEL / PREFIX
+
+node scripts/llm-proxy-server.mjs                  # 启动
+node scripts/llm-proxy-server.mjs --port 8080      # 指定端口
+node scripts/llm-proxy-server.mjs --static ../     # 同时托管前端</code></pre>
+
+  <h2>核心特性</h2>
+  <div class="grid">
+    <div class="card"><h3>密钥隔离</h3><p>API Key 只在服务端 .env，前端永远拿不到。</p></div>
+    <div class="card"><h3>密码门控</h3><p>可选 <code>PROXY_PASSWORD</code>，客户端需带 header 验证。</p></div>
+    <div class="card"><h3>端点可配</h3><p><code>API_PREFIX</code> 自定义端点路径（默认 /api/llm）。</p></div>
+    <div class="card"><h3>OpenAI 兼容</h3><p>支持任何 OpenAI 格式的上游 API（DeepSeek/Kimi/通义等）。</p></div>
+    <div class="card"><h3>静态托管</h3><p><code>--static</code> 可同时托管前端，一个进程搞定。</p></div>
+    <div class="card"><h3>向后兼容</h3><p>旧变量名 <code>AI_COACH_*</code> 仍可用，不破坏现有部署。</p></div>
+  </div>
+
+  <div class="foot">技能路径: skills/llm-proxy-server/ · 依赖: Node.js 18+ · 语言: JavaScript</div>
+</div>
+</body>
+</html>

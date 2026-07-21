@@ -1,0 +1,45 @@
+# BGM Style Bible — 游戏背景音乐风格锚点
+#
+# 这份 YAML 是所有 BGM 生成的风格基准。Suno/Udio 生成时把对应字段
+# 拼入 prompt，保证全项目 BGM 风格统一。
+# 换项目时只改这一份文件，整个 BGM 体系自动切换风格。
+
+project: "Your Game Project"
+
+sonic_identity:
+  genre: "Esports / Cinematic Electronic"
+  era: "modern (2020-present)"
+  references:
+    - "League of Legends client music"
+    - "VALORANT menu themes"
+    - "Genshin Impact city themes"
+    - "KPL event intro music"
+
+palette:
+  timbre: "synth pads + plucks, warm low-mid, crystalline highs"
+  texture: "clean digital production, subtle analog warmth"
+  rhythm: "driving percussion for battle, ambient pad for menu"
+  forbidden:
+    - "vocal lyrics (unless intentional)"
+    - "8-bit chiptune"
+    - "lo-fi vinyl crackle"
+    - "harsh distortion"
+
+loudness:
+  bgm_target_lufs: -18
+  bgm_true_peak_dbfs: -2
+  sting_target_lufs: -14
+  sting_true_peak_dbfs: -1
+
+length_rules:
+  loop_bgm: "60-180s, must loop seamlessly"
+  victory_sting: "4-8s"
+  defeat_sting: "3-5s"
+
+# ffmpeg 后处理参数
+processing:
+  sample_rate: 44100
+  bitrate: "128k"
+  channels: 2
+  # loop 修剪：去掉尾部 N 秒让循环更流畅
+  trim_tail_seconds: 4

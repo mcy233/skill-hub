@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sprite-generate · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+.demo-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.demo-card:hover{border-color:var(--blue)}
+.demo-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.demo-head h3{font-size:15px;font-weight:500}
+.demo-tag{padding:2px 8px;border-radius:12px;font-size:11px;background:rgba(78,168,222,0.15);color:var(--blue)}
+.demo-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media(max-width:768px){.demo-body{grid-template-columns:1fr}}
+.demo-side{padding:16px;text-align:center}
+.demo-side label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.demo-side img{max-width:100%;border-radius:8px;border:1px solid var(--border)}
+.demo-anim{display:flex;align-items:center;justify-content:center;min-height:200px;background:var(--surface2)}
+.demo-anim img{image-rendering:pixelated}
+.frames-strip{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;border-top:1px solid var(--border);background:var(--surface2)}
+.frames-strip img{width:48px;height:48px;flex-shrink:0;border-radius:4px;border:1px solid var(--border)}
+.flow-diagram{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0;justify-content:center}
+.flow-box{background:var(--surface2);border:1px solid var(--blue);padding:10px 16px;border-radius:8px;font-size:12px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+.method-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.method-table th,.method-table td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.method-table th{background:var(--surface2);color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:20px">
+    <span class="badge b-blue">美术资源处理</span>
+    <h1 style="font-size:24px;font-weight:600;margin-top:10px">sprite-<span class="gold">generate</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:13px">4×4 宫格图 / 视频 → RGBA 序列帧 → 动画 GIF/WebP</div>
+  </div>
+
+  <h2 style="color:var(--blue)">真实案例：输入 → 输出</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">以下三个案例均由 <code>grid_4x4.py</code> 实际处理。左侧为 4×4 宫格输入图，右侧为工具自动拆分并生成的动画输出。</p>
+
+  <!-- 案例1: Loading 旋转 -->
+  <div class="demo-card">
+    <div class="demo-head">
+      <h3>Loading 旋转动画</h3>
+      <span class="demo-tag">UI 动效</span>
+      <span style="color:var(--muted);font-size:11px;margin-left:auto">16帧 · 256×256/帧 · 80ms/帧</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-side">
+        <label>输入：4×4 宫格图（1024×1024）</label>
+        <img src="/api/sprite-demo/spinner_grid.png" alt="spinner grid" loading="lazy">
+      </div>
+      <div class="demo-side">
+        <label>输出：动画 WebP（自动拆分 + 合成）</label>
+        <div class="demo-anim">
+          <img src="/api/sprite-demo/spinner_frames/spinner_grid.webp" alt="spinner animation" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="frames-strip" id="frames-spinner"></div>
+  </div>
+
+  <!-- 案例2: 扩散波纹 -->
+  <div class="demo-card">
+    <div class="demo-head">
+      <h3>扩散波纹动画</h3>
+      <span class="demo-tag">特效</span>
+      <span style="color:var(--muted);font-size:11px;margin-left:auto">16帧 · 256×256/帧 · 80ms/帧</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-side">
+        <label>输入：4×4 宫格图</label>
+        <img src="/api/sprite-demo/pulse_grid.png" alt="pulse grid" loading="lazy">
+      </div>
+      <div class="demo-side">
+        <label>输出：动画 GIF</label>
+        <div class="demo-anim">
+          <img src="/api/sprite-demo/pulse_frames/pulse_grid.gif" alt="pulse animation" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="frames-strip" id="frames-pulse"></div>
+  </div>
+
+  <!-- 案例3: 火焰跳动 -->
+  <div class="demo-card">
+    <div class="demo-head">
+      <h3>火焰跳动动画</h3>
+      <span class="demo-tag">游戏特效</span>
+      <span style="color:var(--muted);font-size:11px;margin-left:auto">16帧 · 256×256/帧 · 80ms/帧</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-side">
+        <label>输入：4×4 宫格图</label>
+        <img src="/api/sprite-demo/flame_grid.png" alt="flame grid" loading="lazy">
+      </div>
+      <div class="demo-side">
+        <label>输出：动画 WebP</label>
+        <div class="demo-anim">
+          <img src="/api/sprite-demo/flame_frames/flame_grid.webp" alt="flame animation" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="frames-strip" id="frames-flame"></div>
+  </div>
+
+  <h2 style="color:var(--blue);margin-top:32px">视频抠像案例</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">输入视频 → 自动估算背景并抠像 → 输出 RGBA 透明序列帧 + 动画。不同抠像方法适用于不同场景。</p>
+
+  <!-- 视频1: 粒子飞散 -->
+  <div class="demo-card">
+    <div class="demo-head">
+      <h3>粒子飞散 — screen 抠像法</h3>
+      <span class="demo-tag">screen</span>
+      <span style="color:var(--muted);font-size:11px;margin-left:auto">60帧 · 256×256 · 30fps · 2秒</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-side">
+        <label>输入：视频（暗色背景 + 彩色粒子）</label>
+        <video src="/api/sprite-demo/particle_input.mp4" autoplay loop muted playsinline style="max-width:100%;border-radius:8px;border:1px solid var(--border)"></video>
+      </div>
+      <div class="demo-side">
+        <label>输出：RGBA 透明序列 → 动画 WebP</label>
+        <div class="demo-anim">
+          <img src="/api/sprite-demo/particle_sprites/particle_input.webp" alt="particle animation" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="frames-strip" id="frames-particle"></div>
+  </div>
+
+  <!-- 视频2: 弹跳光球 -->
+  <div class="demo-card">
+    <div class="demo-head">
+      <h3>弹跳光球 — mog2 背景减除法</h3>
+      <span class="demo-tag">mog2</span>
+      <span style="color:var(--muted);font-size:11px;margin-left:auto">60帧 · 256×256 · 30fps · 2秒</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-side">
+        <label>输入：视频（静态背景 + 移动光球）</label>
+        <video src="/api/sprite-demo/bounce_input.mp4" autoplay loop muted playsinline style="max-width:100%;border-radius:8px;border:1px solid var(--border)"></video>
+      </div>
+      <div class="demo-side">
+        <label>输出：RGBA 透明序列 → 动画 GIF</label>
+        <div class="demo-anim">
+          <img src="/api/sprite-demo/bounce_sprites/bounce_input.gif" alt="bounce animation" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="frames-strip" id="frames-bounce"></div>
+  </div>
+
+  <h2 style="color:var(--blue);margin-top:32px">处理流程</h2>
+  <div class="flow-diagram">
+    <div class="flow-box">4×4 宫格图<br><small>1024×1024 PNG</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">grid_4x4.py<br><small>拆分 16 帧</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">RGBA 序列帧<br><small>16 × 256×256</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">动画导出<br><small>WebP / GIF</small></div>
+  </div>
+
+  <h2 style="color:var(--blue)">视频抠像方法（视频输入）</h2>
+  <table class="method-table">
+    <tr><th>方法</th><th>原理</th><th>适用场景</th></tr>
+    <tr><td><code>hybrid</code></td><td>混合多种方法</td><td>通用（默认推荐）</td></tr>
+    <tr><td><code>mog2</code></td><td>MOG2 背景减除</td><td>静态背景</td></tr>
+    <tr><td><code>screen</code></td><td>屏幕混合（黑底）</td><td>暗色背景</td></tr>
+    <tr><td><code>channel</code></td><td>通道键控</td><td>绿幕/纯色背景</td></tr>
+  </table>
+
+  <h2 style="color:var(--blue)">快速使用</h2>
+  <pre><code>pip install -r requirements.txt
+
+# 4×4 宫格 → 16帧 + 动画
+python grid_4x4.py sprite_sheet.png output_dir
+
+# 视频 → RGBA 精灵序列
+python video_rgba_sequence.py video.mp4 --out sprites --method hybrid --anim both
+
+# 已有帧目录 → 动画
+python pngs_to_gif.py frames_dir -f webp -o output.webp</code></pre>
+
+  <div class="foot">工具来源：github.com/mcy233/sprite_generate · 依赖：OpenCV + Pillow · 语言：Python</div>
+</div>
+<script>
+// 加载宫格案例帧序列缩略图（16帧）
+['spinner','pulse','flame'].forEach(name => {
+  const strip = document.getElementById('frames-' + name);
+  if (!strip) return;
+  for (let i = 0; i < 16; i++) {
+    const num = String(i).padStart(4, '0');
+    const img = document.createElement('img');
+    img.src = `/api/sprite-demo/${name}_frames/${name}_grid_frames/${num}.png`;
+    img.alt = `frame ${i}`;
+    img.loading = 'lazy';
+    img.onerror = () => img.style.display = 'none';
+    strip.appendChild(img);
+  }
+});
+// 加载视频案例帧序列缩略图（取6帧采样）
+['particle','bounce'].forEach(name => {
+  const strip = document.getElementById('frames-' + name);
+  if (!strip) return;
+  [0,10,20,30,40,50].forEach(i => {
+    const num = String(i).padStart(5, '0');
+    const img = document.createElement('img');
+    img.src = `/api/sprite-demo/${name}_sprites/${num}.png`;
+    img.alt = `frame ${i}`;
+    img.loading = 'lazy';
+    img.onerror = () => img.style.display = 'none';
+    strip.appendChild(img);
+  });
+});
+</script>
+</body>
+</html>

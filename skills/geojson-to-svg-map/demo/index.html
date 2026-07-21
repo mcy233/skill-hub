@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>geojson-to-svg-map · 技能展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:32px 20px}
+.wrap{max-width:860px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:20px 0 8px;color:var(--gold)}
+p{margin-bottom:12px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+code{background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:"Consolas",monospace;font-size:13px}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;color:var(--text);padding:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.flow-step{background:var(--surface2);border:1px solid var(--blue);color:var(--text);padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}
+.stat{text-align:center}
+.stat .num{font-size:28px;font-weight:600;color:var(--gold)}
+.stat .lbl{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:var(--surface2);color:var(--blue);font-weight:500}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">地图可视化</span>
+    <h1>geojson-to-svg-<span class="gold">map</span></h1>
+    <div class="subtitle">从任意 GeoJSON 生成 SVG 地图 + 标记坐标投影</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">&lt;30KB</div><div class="lbl">SVG 体积</div></div>
+    <div class="stat"><div class="num">任意</div><div class="lbl">国家/地区</div></div>
+    <div class="stat"><div class="num">聚类检测</div><div class="lbl">自动发现重叠标记</div></div>
+  </div>
+
+  <h2>解决什么痛点</h2>
+  <div class="card">
+    <p>项目需要一张地图展示分布点。手画 SVG 边界不现实，用图片又太大且不可交互。</p>
+    <p>这个技能从任意 GeoJSON 源获取边界数据，自动投影为 SVG 路径，并计算标记点的百分比坐标，还能检测距离过近需要偏移的聚类。不限于中国——换 GeoJSON 源和坐标范围即可支持任何国家/地区。</p>
+  </div>
+
+  <h2>工作流程</h2>
+  <div class="flow">
+    <div class="flow-step">获取 GeoJSON<br><small>任意源</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">经纬度投影<br><small>→ SVG 坐标</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">路径简化<br><small>每N点取样</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">区域着色<br><small>配置映射</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">标记坐标<br><small>百分比+聚类</small></div>
+  </div>
+
+  <h2>常用 GeoJSON 源</h2>
+  <table>
+    <tr><th>地区</th><th>坐标范围</th><th>GeoJSON 源</th></tr>
+    <tr><td>中国省份</td><td>lon [73,136] lat [17,55]</td><td>DataV 阿里云</td></tr>
+    <tr><td>美国州</td><td>lon [-125,-66] lat [24,50]</td><td>eric.clst.org</td></tr>
+    <tr><td>世界国家</td><td>lon [-180,180] lat [-85,85]</td><td>Natural Earth</td></tr>
+    <tr><td>欧洲</td><td>lon [-10,40] lat [35,70]</td><td>Natural Earth 子集</td></tr>
+  </table>
+
+  <h2>快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target myapp/tools/geojson-map
+cp config.example.yml config.yml  # 配置 GeoJSON 源 + 坐标范围 + 标记点
+pip install -r requirements.txt
+
+python scripts/generate_map.py                    # 生成 SVG
+python scripts/generate_map.py --markers-only     # 只输出标记坐标</code></pre>
+
+  <h2>核心特性</h2>
+  <div class="grid">
+    <div class="card"><h3>任意 GeoJSON</h3><p>支持任何国家/地区的边界数据，不限于中国。</p></div>
+    <div class="card"><h3>自动投影</h3><p>经纬度自动映射为 SVG 坐标，坐标范围可配。</p></div>
+    <div class="card"><h3>路径简化</h3><p><code>simplify_step</code> 控制取样步长，平衡精度与体积。</p></div>
+    <div class="card"><h3>聚类检测</h3><p>自动发现距离&lt;4%的相近标记，提示需手动偏移。</p></div>
+    <div class="card"><h3>百分比坐标</h3><p>输出标记位置百分比，可直接用于 CSS/JS 定位。</p></div>
+    <div class="card"><h3>向后兼容</h3><p>旧配置 <code>province_*</code> / <code>cities</code> 仍可用。</p></div>
+  </div>
+
+  <div class="foot">技能路径: skills/geojson-to-svg-map/ · 数据源: 任意 GeoJSON · 语言: Python</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技能画廊 · 游戏制作工具链</title>
+<style>
+:root{
+  --bg:#0a0e17; --surface:#1a2235; --surface2:#243049;
+  --blue:#4ea8de; --gold:#f0c040; --text:#e8eaf0; --muted:#8892a4;
+  --border:#2a3548; --green:#5dcaa5; --purple:#a855f7; --coral:#f0997b;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:40px 20px}
+.wrap{max-width:1000px;margin:0 auto}
+.header{text-align:center;border-bottom:1px solid var(--border);padding-bottom:32px;margin-bottom:36px}
+.header h1{font-size:30px;font-weight:600;margin-bottom:8px}
+.header h1 .gold{color:var(--gold)}
+.header .sub{color:var(--muted);font-size:15px}
+.header .stats{display:flex;justify-content:center;gap:32px;margin-top:20px;flex-wrap:wrap}
+.header .stat{text-align:center}
+.header .stat .num{font-size:32px;font-weight:600;color:var(--blue)}
+.header .stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.filter-bar{display:flex;gap:8px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+.filter-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;transition:all .2s}
+.filter-btn:hover{border-color:var(--blue);color:var(--text)}
+.filter-btn.active{background:var(--surface2);border-color:var(--blue);color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-decoration:none;color:inherit;transition:all .25s;display:flex;flex-direction:column}
+.card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 8px 24px rgba(78,168,222,0.12)}
+.card .badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:12px;width:fit-content}
+.card h2{font-size:17px;font-weight:500;margin-bottom:8px;color:var(--text)}
+.card h2 .accent{color:var(--gold)}
+.card .desc{font-size:13px;color:var(--muted);margin-bottom:16px;flex-grow:1}
+.card .meta{display:flex;gap:12px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px}
+.card .meta span{display:flex;align-items:center;gap:4px}
+.card .arrow{color:var(--blue);font-size:13px;font-weight:500;margin-top:12px}
+.card:hover .arrow{color:var(--gold)}
+.b-blue{background:rgba(78,168,222,0.15);color:var(--blue)}
+.b-purple{background:rgba(168,85,247,0.15);color:var(--purple)}
+.b-green{background:rgba(93,202,165,0.15);color:var(--green)}
+.b-gold{background:rgba(240,192,64,0.15);color:var(--gold)}
+.b-coral{background:rgba(240,153,123,0.15);color:var(--coral)}
+.note{text-align:center;color:var(--muted);font-size:12px;margin-top:24px;padding:16px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
+.foot{text-align:center;border-top:1px solid var(--border);margin-top:48px;padding-top:24px;color:var(--muted);font-size:13px}
+.foot a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>游戏制作<span class="gold">工具链</span>技能画廊</h1>
+    <div class="sub">7 个可复用技能模块 · 每个都可通过 install_pipeline.py 一键安装到任意项目</div>
+    <div class="stats">
+      <div class="stat"><div class="num">7</div><div class="lbl">个技能</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">个类别</div></div>
+      <div class="stat"><div class="num">100%</div><div class="lbl">可复用</div></div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterSkill('all',this)">全部</button>
+    <button class="filter-btn" onclick="filterSkill('ai-gen',this)">AI 生成</button>
+    <button class="filter-btn" onclick="filterSkill('image',this)">图片处理</button>
+    <button class="filter-btn" onclick="filterSkill('audio',this)">音频音乐</button>
+    <button class="filter-btn" onclick="filterSkill('tool',this)">开发工具</button>
+  </div>
+
+  <div class="grid" id="skill-grid">
+
+    <a class="card" data-cat="ai-gen" href="generate-game-images/demo/index.html">
+      <span class="badge b-gold">AI 美术生成</span>
+      <h2>generate-game-<span class="accent">images</span></h2>
+      <div class="desc">通过 OpenRouter 批量生成游戏美术资源：场景背景、明信片、UI 贴图、卡牌模板。Style Bible 锁风格，Pillow 优化转 WebP。</div>
+      <div class="meta"><span>Python</span><span>OpenRouter</span><span>Pillow</span></div>
+      <div class="arrow">查看用法 →</div>
+    </a>
+
+    <a class="card" data-cat="audio" href="generate-game-sfx/demo/index.html">
+      <span class="badge b-purple">AI 音效生成</span>
+      <h2>generate-game-<span class="accent">sfx</span></h2>
+      <div class="desc">ElevenLabs 批量生成短音效，FFmpeg 统一后处理保证家族感。本地试听面板 A/B 选择，一键部署到游戏目录。</div>
+      <div class="meta"><span>Python</span><span>ElevenLabs</span><span>FFmpeg</span></div>
+      <div class="arrow">查看用法 →</div>
+    </a>
+
+    <a class="card" data-cat="audio" href="generate-game-bgm/demo/index.html">
+      <span class="badge b-purple">音乐生成</span>
+      <h2>generate-game-<span class="accent">bgm</span></h2>
+      <div class="desc">Suno/Udio BGM 半自动生成流水线。风格圣经 + 槽位提示词模板 + FFmpeg 后处理（响度归一化 + loop 修剪）。</div>
+      <div class="meta"><span>Python</span><span>Suno</span><span>FFmpeg</span></div>
+      <div class="arrow">查看用法 →</div>
+    </a>
+
+    <a class="card" data-cat="image" href="convert-images-webp/demo/index.html">
+      <span class="badge b-blue">图片处理</span>
+      <h2>convert-images-<span class="accent">webp</span></h2>
+      <div class="desc">一个脚本搞定 PNG/JPEG 批量转 WebP。可配尺寸/质量/透明扁平化/删原图，幂等可反复执行。合并三个旧脚本。</div>
+      <div class="meta"><span>Python</span><span>Pillow</span></div>
+      <div class="arrow">查看用法 →</div>
+    </a>
+
+    <a class="card" data-cat="tool" href="llm-proxy-server/demo/index.html">
+      <span class="badge b-coral">AI 服务</span>
+      <h2>llm-proxy-<span class="accent">server</span></h2>
+      <div class="desc">通用 LLM API 代理服务。密钥服务端保管，可选密码门控，OpenAI 兼容格式，端点路径可配，可接任意模型。</div>
+      <div class="meta"><span>Node.js</span><span>HTTP</span></div>
+      <div class="arrow">查看用法 →</div>
+    </a>
+
+    <a class="card" data-cat="tool" href="geojson-to-svg-map/demo/index.html">
+      <span class="badge b-green">地图可视化</span>
+      <h2>geojson-to-svg-<span class="accent">map</span></h2>
+      <div class="desc">从任意 GeoJSON 生成 SVG 地图。自动投影边界、着色、计算标记坐标百分比、检测聚类。支持任何国家/地区。</div>
+      <div class="meta"><span>Python</span><span>GeoJSON</span><span>SVG</span></div>
+      <div class="arrow">查看用法 →</div>
+    </a>
+
+    <a class="card" data-cat="tool" href="build-submission-docx/demo/index.html">
+      <span class="badge b-blue">文档排版</span>
+      <h2>build-submission-<span class="accent">docx</span></h2>
+      <div class="desc">Markdown → 专业 Word 提交文档。python-docx 生成封面模板，Pandoc 转换，润色脚本统一中文排版。</div>
+      <div class="meta"><span>Python</span><span>python-docx</span><span>Pandoc</span></div>
+      <div class="arrow">查看用法 →</div>
+    </a>
+
+  </div>
+
+  <div class="note">
+    另有 2 个项目专用工具（fetch-esports-assets、generate-max-save）保留在项目 <code>tools/</code> 目录中，<br>
+    因业务耦合度较高未纳入通用技能画廊，但仍可在当前项目内使用。
+  </div>
+
+  <div class="foot">
+    <p>每个技能都是独立可复用的模块 · 通过 <code>install_pipeline.py</code> 一键安装到任意项目</p>
+    <p style="margin-top:8px">项目路径: <code>D:\work\game\html\wzry_demo\skills\</code></p>
+  </div>
+</div>
+
+<script>
+function filterSkill(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.card').forEach(c=>{
+    if(cat==='all'||c.dataset.cat===cat){
+      c.style.display='';
+    }else{
+      c.style.display='none';
+    }
+  });
+}
+</script>
+</body>
+</html>

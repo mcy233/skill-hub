@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "source": "doc/音效需求统计.md",
+  "provider": "elevenlabs_sound_generation",
+  "defaultPromptInfluence": 0.5,
+  "assets": [
+    {
+      "id": "battle-start",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/battle-start.mp3",
+      "durationSeconds": 1.5,
+      "codeReady": true,
+      "prompt": "Modern MOBA esports match start stinger, heavy sub bass impact, cold metallic digital drum hits, rising synthetic brass, intense arena energy, about 1.5 seconds, no voice, no music loop."
+    },
+    {
+      "id": "ban",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/ban.mp3",
+      "durationSeconds": 0.6,
+      "codeReady": true,
+      "prompt": "Decisive MOBA hero ban sound, heavy metallic chain break, deep sub bass thud, short ominous digital rattle, cold esports interface style, about 0.6 seconds, no voice, no music."
+    },
+    {
+      "id": "pick",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/pick.mp3",
+      "durationSeconds": 0.45,
+      "codeReady": true,
+      "prompt": "Champion pick lock-in sound for a modern MOBA esports draft, sharp metallic clang, rising crystalline digital seal, confident and ceremonial, about 0.45 seconds, no voice, no music."
+    },
+    {
+      "id": "card-flip",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/card-flip.mp3",
+      "durationSeconds": 0.4,
+      "codeReady": true,
+      "prompt": "Soft tactical card reveal sound, matte paper card flip with a muted low-mid digital landing, smooth and rounded, premium but calm esports UI texture, about 0.4 seconds, no crisp snap, no metallic shimmer, no sparkle, no bright top end, no sharp transient, no piercing high frequencies, no voice, no music."
+    },
+    {
+      "id": "victory-sting",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/victory-sting.mp3",
+      "durationSeconds": 2.5,
+      "codeReady": true,
+      "prompt": "Triumphant esports victory sting, powerful synthetic brass rise, bright crystalline top end, deep bass hit, arena celebration energy, about 2.5 seconds, no voice, no long music loop."
+    },
+    {
+      "id": "defeat-sting",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/defeat-sting.mp3",
+      "durationSeconds": 2,
+      "codeReady": true,
+      "prompt": "Professional esports defeat sting, controlled descending electronic brass, low digital resonance, somber but not harsh, clean ending with slight hope, about 2 seconds, no voice."
+    },
+    {
+      "id": "crowd-cheer",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/crowd-cheer.mp3",
+      "durationSeconds": 3,
+      "codeReady": true,
+      "prompt": "Short esports arena crowd cheer burst, processed stadium audience roar, bright celebration energy, broadcast quality, punchy and clean, about 3 seconds, no announcer voice."
+    },
+    {
+      "id": "confirm",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/confirm.mp3",
+      "durationSeconds": 0.35,
+      "codeReady": true,
+      "prompt": "Soft modern esports UI confirmation cue, gentle warm glassy two-note rise, rounded digital bell with muted high frequencies, subtle low-mid body, short smooth fade, satisfying but calm, about 0.35 seconds, no harsh metallic ring, no piercing highs, no voice, no music."
+    },
+    {
+      "id": "click",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/click.mp3",
+      "durationSeconds": 0.12,
+      "codeReady": true,
+      "prompt": "Very soft modern UI button press, tiny low-volume rubber key tap with warm low-mid body, dark rounded contact, dry and clean, about 0.12 seconds, no sharp click, no tick, no beep, no chime, no metallic texture, no bright top end, no piercing high frequencies, no reverb tail, no voice."
+    },
+    {
+      "id": "toast",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/toast.mp3",
+      "durationSeconds": 0.15,
+      "codeReady": true,
+      "prompt": "Soft social comment pop notification for a polished mobile UI, warm muted bubble tap with a tiny rounded wood-and-glass tone, friendly and gentle, very low brightness, short natural fade, about 0.15 seconds, no sharp tick, no metallic ring, no piercing shimmer, no voice, no music."
+    },
+    {
+      "id": "modal-open",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/modal-open.mp3",
+      "durationSeconds": 0.4,
+      "codeReady": true,
+      "prompt": "Modal open sound: soft digital pop with a thin bright sweep and tiny blue shimmer landing, modern esports UI, about 0.4 seconds, no voice."
+    },
+    {
+      "id": "modal-close",
+      "type": "sfx",
+      "priority": "P0",
+      "output": "resources/audio/sfx/modal-close.mp3",
+      "durationSeconds": 0.4,
+      "codeReady": true,
+      "prompt": "Modal close sound: quick digital retract with a subtle cold click and fading sweep, modern esports UI, about 0.4 seconds, no voice."
+    },
+    {
+      "id": "kill",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/kill.mp3",
+      "durationSeconds": 0.35,
+      "codeReady": true,
+      "prompt": "MOBA elimination confirmation sound, sharp metallic digital impact, fast upward accent, clean esports broadcast style, powerful but short, about 0.35 seconds, no voice."
+    },
+    {
+      "id": "tower",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/tower.mp3",
+      "durationSeconds": 0.8,
+      "codeReady": true,
+      "prompt": "MOBA tower destruction sound, heavy digital stone collapse, deep bass impact, metallic debris, satisfying objective destroyed feedback, about 0.8 seconds, no voice, no music."
+    },
+    {
+      "id": "objective",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/objective.mp3",
+      "durationSeconds": 0.7,
+      "codeReady": true,
+      "prompt": "Major MOBA neutral boss objective secured sound, ancient dragon or tyrant defeated, huge deep bass impact followed by a short victorious team-resource pulse, subtle monster roar texture dissolving into a powerful digital arena hit, clear strategic milestone feedback, about 0.8 seconds, no announcer voice, no music loop."
+    },
+    {
+      "id": "coin",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/coin.mp3",
+      "durationSeconds": 0.45,
+      "codeReady": true,
+      "prompt": "Esports game currency pickup sound, clean cold metallic coin chime, short crystalline sparkle, digital wallet reward feeling, about 0.45 seconds, no voice, no music."
+    },
+    {
+      "id": "explore-enter",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/explore-enter.mp3",
+      "durationSeconds": 0.6,
+      "codeReady": true,
+      "prompt": "City exploration node enter sound for an esports management game, soft warm travel whoosh with a rounded low-mid swell and gentle cloth-like movement, optimistic and comfortable, about 0.6 seconds, no shimmer, no crystalline rise, no metallic texture, no bright top end, no sharp transient, no piercing high frequencies, no voice."
+    },
+    {
+      "id": "level-up",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/level-up.mp3",
+      "durationSeconds": 1.4,
+      "codeReady": true,
+      "prompt": "Esports RPG level up fanfare, rising metallic bell arpeggio, sub bass thump, layered synthetic brass climb, bright crystalline release, about 1.4 seconds, no voice."
+    },
+    {
+      "id": "star-up",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/star-up.mp3",
+      "durationSeconds": 1.8,
+      "codeReady": true,
+      "prompt": "Star rarity upgrade stinger, three ascending cold metallic bell clusters, blue digital sparkle, final bright synthetic hit, luxurious esports broadcast feel, about 1.8 seconds, no voice."
+    },
+    {
+      "id": "sr-reveal",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/sr-reveal.mp3",
+      "durationSeconds": 1,
+      "codeReady": true,
+      "prompt": "Rare card reveal sound for a premium collectible esports UI, soft blue-purple aura bloom with a warm low-mid reveal pulse and smooth rounded landing, elegant but not flashy, about 1 second, no crystal shimmer, no glass sparkle, no sharp impact, no metallic ring, no bright top end, no piercing high frequencies, no voice."
+    },
+    {
+      "id": "ssr-reveal",
+      "type": "sfx",
+      "priority": "P1",
+      "output": "resources/audio/sfx/ssr-reveal.mp3",
+      "durationSeconds": 2,
+      "codeReady": true,
+      "prompt": "Legendary card reveal sound, golden esports reward burst with deep bass, bright synth brass, and sparkling metallic tail, about 2 seconds, no voice."
+    },
+    {
+      "id": "hover",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/hover.mp3",
+      "durationSeconds": 0.08,
+      "codeReady": true,
+      "prompt": "Extremely soft UI hover feedback, a tiny low-volume felt pad touch with warm low-mid body, dark and rounded, barely noticeable, very short and dry, about 0.08 seconds, no click, no tick, no beep, no chime, no sweep, no metallic texture, no bright top end, no sharp transient, no piercing high frequencies, no voice."
+    },
+    {
+      "id": "cancel",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/cancel.mp3",
+      "durationSeconds": 0.35,
+      "codeReady": true,
+      "prompt": "Modern esports UI cancel sound, descending two tone digital cue, short low mid noise sweep, clean and slightly deflated, about 0.35 seconds, no harsh buzz, no voice."
+    },
+    {
+      "id": "navigate",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/navigate.mp3",
+      "durationSeconds": 0.4,
+      "codeReady": true,
+      "prompt": "Soft UI page navigation whoosh, warm rounded digital swipe with gentle low-mid movement and a smooth short fade, clean tab switch feedback, calm and unobtrusive, about 0.4 seconds, no thin metallic high end, no piercing brightness, no harsh noise, no voice."
+    },
+    {
+      "id": "card-play",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/card-play.mp3",
+      "durationSeconds": 0.3,
+      "codeReady": true,
+      "prompt": "Tactical card play sound, crisp card slap with a short digital vortex, cold metallic accent, decisive esports strategy feedback, about 0.3 seconds, no voice, no music."
+    },
+    {
+      "id": "counter-win",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/counter-win.mp3",
+      "durationSeconds": 0.45,
+      "codeReady": true,
+      "prompt": "Counter win sound, short confident tactical success pulse with warm low-mid impact and a rounded upward lift, satisfying esports strategy feedback, about 0.45 seconds, no metallic synth hit, no sparkle, no bright top end, no sharp transient, no piercing high frequencies, no voice."
+    },
+    {
+      "id": "counter-lose",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/counter-lose.mp3",
+      "durationSeconds": 0.45,
+      "codeReady": true,
+      "prompt": "Counter lose sound, low hollow digital thud with a short downward sweep, about 0.45 seconds, no voice."
+    },
+    {
+      "id": "postcard-unlock",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/postcard-unlock.mp3",
+      "durationSeconds": 0.5,
+      "codeReady": true,
+      "prompt": "Postcard unlock sound, camera shutter blended with a bright digital flash, light crystalline sparkle, warm travel memory feeling within a modern esports UI, about 0.5 seconds, no voice."
+    },
+    {
+      "id": "fan-correct",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/fan-correct.mp3",
+      "durationSeconds": 0.4,
+      "codeReady": true,
+      "prompt": "Fan quiz correct sound, small bright esports crowd cheer with a positive digital chime, about 0.4 seconds, no voice."
+    },
+    {
+      "id": "fan-wrong",
+      "type": "sfx",
+      "priority": "P2",
+      "output": "resources/audio/sfx/fan-wrong.mp3",
+      "durationSeconds": 0.4,
+      "codeReady": true,
+      "prompt": "Fan quiz wrong sound, soft descending digital cue, polite and not harsh, about 0.4 seconds, no voice."
+    },
+    {
+      "id": "qte-tap",
+      "type": "sfx",
+      "priority": "P3",
+      "output": "resources/audio/sfx/qte-tap.mp3",
+      "durationSeconds": 0.05,
+      "codeReady": true,
+      "prompt": "QTE tap sound, ultra short precise digital beep, about 0.05 seconds, no voice."
+    },
+    {
+      "id": "qte-perfect",
+      "type": "sfx",
+      "priority": "P3",
+      "output": "resources/audio/sfx/qte-perfect.mp3",
+      "durationSeconds": 0.3,
+      "codeReady": true,
+      "prompt": "QTE perfect sound, three very short soft rounded success pulses with warm low-mid tone and gentle upward timing feel, precise but comfortable esports feedback, about 0.3 seconds, no bright ping, no crystalline tone, no beep, no chime, no metallic texture, no sharp transient, no piercing high frequencies, no voice."
+    },
+    {
+      "id": "discard",
+      "type": "sfx",
+      "priority": "P3",
+      "output": "resources/audio/sfx/discard.mp3",
+      "durationSeconds": 0.15,
+      "codeReady": true,
+      "prompt": "Card discard sound, short muted digital flick with a small downward metallic tick, clean and understated esports UI feedback, about 0.15 seconds, no voice."
+    },
+    {
+      "id": "r-reveal",
+      "type": "sfx",
+      "priority": "P3",
+      "output": "resources/audio/sfx/r-reveal.mp3",
+      "durationSeconds": 0.5,
+      "codeReady": true,
+      "prompt": "Common card reveal sound, simple soft rounded card pop with a muted low-mid landing, modest reward feedback for a modern esports collectible UI, about 0.5 seconds, no metallic sparkle, no glass shimmer, no bright top end, no sharp pop, no piercing high frequencies, no voice."
+    },
+    {
+      "id": "ten-pull-start",
+      "type": "sfx",
+      "priority": "P3",
+      "output": "resources/audio/sfx/ten-pull-start.mp3",
+      "durationSeconds": 1.2,
+      "codeReady": true,
+      "prompt": "Ten pull gacha start sound, rapid sequence of digital card ticks building into a short rising energy sweep, exciting but clean esports reward style, about 1.2 seconds, no voice."
+    },
+    {
+      "id": "ticket",
+      "type": "sfx",
+      "priority": "P3",
+      "output": "resources/audio/sfx/ticket.mp3",
+      "durationSeconds": 0.45,
+      "codeReady": true,
+      "prompt": "Recruit ticket reward sound, soft matte paper voucher flutter with a warm low-mid reward pulse, premium esports shop feedback but gentle and rounded, about 0.45 seconds, no crisp paper snap, no metallic chime, no bright top end, no sparkle, no sharp transient, no piercing high frequencies, no voice."
+    },
+    {
+      "id": "milestone",
+      "type": "sfx",
+      "priority": "P3",
+      "output": "resources/audio/sfx/milestone.mp3",
+      "durationSeconds": 1.2,
+      "codeReady": true,
+      "prompt": "Season milestone achievement sound, elegant crystal bells with a confident synthetic brass accent, prestigious esports management reward, about 1.2 seconds, no voice."
+    },
+    {
+      "id": "battle",
+      "type": "bgm",
+      "priority": "P0",
+      "output": "resources/audio/bgm/battle.mp3",
+      "durationSeconds": 60,
+      "codeReady": true,
+      "prompt": "Intense modern MOBA esports battle background music, driving electronic percussion, hybrid synth brass, arena tension, 120 BPM, seamless loop, about 60 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "bp",
+      "type": "bgm",
+      "priority": "P0",
+      "output": "resources/audio/bgm/bp.mp3",
+      "durationSeconds": 60,
+      "codeReady": true,
+      "prompt": "Strategic MOBA draft background music, slow heartbeat sub bass, ticking digital tension, cold synthetic pads, esports pre match pressure, 70 BPM, seamless loop, about 60 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "home",
+      "type": "bgm",
+      "priority": "P0",
+      "output": "resources/audio/bgm/home.mp3",
+      "durationSeconds": 60,
+      "codeReady": true,
+      "prompt": "Warm esports team headquarters background music, calm electronic lounge groove, soft synth pads, subtle pluck rhythm, optimistic management game mood, 90 BPM, seamless loop, about 60 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "explore",
+      "type": "bgm",
+      "priority": "P1",
+      "output": "resources/audio/bgm/explore.mp3",
+      "durationSeconds": 60,
+      "codeReady": true,
+      "prompt": "City exploration background music for an esports management game, gentle electronic travel theme, warm pads, light percussion, subtle Chinese urban texture, seamless loop, about 60 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "menu",
+      "type": "bgm",
+      "priority": "P1",
+      "output": "resources/audio/bgm/menu.mp3",
+      "durationSeconds": 60,
+      "codeReady": true,
+      "prompt": "Main menu background music for a modern KPL esports management game, cinematic electronic opening, confident synth brass, polished broadcast identity, seamless loop, about 60 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "victory",
+      "type": "bgm",
+      "priority": "P3",
+      "output": "resources/audio/bgm/victory.mp3",
+      "durationSeconds": 5,
+      "codeReady": true,
+      "prompt": "Victory short music cue, triumphant esports electronic brass and bright synth lift, about 5 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "defeat",
+      "type": "bgm",
+      "priority": "P3",
+      "output": "resources/audio/bgm/defeat.mp3",
+      "durationSeconds": 5,
+      "codeReady": true,
+      "prompt": "Defeat short music cue, controlled somber electronic ending with hopeful final note, about 5 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "recruit",
+      "type": "bgm",
+      "priority": "P3",
+      "output": "resources/audio/bgm/recruit.mp3",
+      "durationSeconds": 60,
+      "codeReady": true,
+      "prompt": "Recruit and gacha screen background music, mysterious premium esports lounge atmosphere, soft pulsing synths, crystalline reward texture, seamless loop, about 60 seconds, instrumental, no vocals."
+    },
+    {
+      "id": "arena-hum",
+      "type": "ambient",
+      "priority": "P2",
+      "output": "resources/audio/ambient/arena-hum.mp3",
+      "durationSeconds": 45,
+      "codeReady": true,
+      "prompt": "Seamless esports arena ambience loop, low crowd murmur, distant stadium air, subtle electronic venue hum, very low intensity, about 45 seconds, no announcer voice, no music."
+    },
+    {
+      "id": "crowd-cheer-ambient",
+      "type": "ambient",
+      "priority": "P2",
+      "output": "resources/audio/ambient/crowd-cheer.mp3",
+      "durationSeconds": 45,
+      "codeReady": true,
+      "prompt": "Loopable esports crowd atmosphere, steady audience excitement, distant cheers and applause, processed broadcast stadium space, about 45 seconds, no announcer voice, no music."
+    },
+    {
+      "id": "city-ambient",
+      "type": "ambient",
+      "priority": "P3",
+      "output": "resources/audio/ambient/city-ambient.mp3",
+      "durationSeconds": 45,
+      "codeReady": true,
+      "prompt": "Seamless modern city exploration ambience, distant urban crowd, soft traffic hum, light wind, subtle digital polish for an esports game, about 45 seconds, no voices in foreground, no music."
+    },
+    {
+      "id": "base-ambient",
+      "type": "ambient",
+      "priority": "P3",
+      "output": "resources/audio/ambient/base-ambient.mp3",
+      "durationSeconds": 45,
+      "codeReady": true,
+      "prompt": "Seamless esports team base ambience, quiet computer room hum, subtle keyboard clicks, distant muffled training room energy, low intensity, about 45 seconds, no clear speech, no music."
+    }
+  ]
+}

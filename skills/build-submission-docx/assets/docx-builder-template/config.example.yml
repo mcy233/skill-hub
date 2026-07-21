@@ -1,0 +1,37 @@
+# build-submission-docx 配置示例
+
+# === 参考模板生成 ===
+output_path: "../doc/submission-reference.docx"
+cover_image: ""                    # 封面主图路径，留空跳过
+title: "项目标题"
+subtitle: "提交资料"
+team_name: "团队名称"
+tagline: "—— 项目简述 ——"
+
+# 页面尺寸（A4）
+page_width_cm: 21.0
+page_height_cm: 29.7
+margin_top_cm: 2.5
+margin_bottom_cm: 2.5
+margin_left_cm: 2.8
+margin_right_cm: 2.8
+
+# 正文字体
+body_font_east: "等线"             # 中文字体
+body_font_latin: "Calibri"         # 西文字体
+body_size_pt: 11
+body_line_spacing: 1.5
+
+# 标题字体
+heading_font_east: "黑体"
+heading_font_latin: "Calibri"
+heading_sizes: [16, 14, 12]        # H1/H2/H3
+
+# 封面字号
+cover_title_size_pt: 26
+cover_subtitle_size_pt: 18
+cover_team_size_pt: 14
+cover_image_width_cm: 15.0
+
+# === 排版润色 ===
+first_line_indent_cm: 0.74         # 首行缩进（约2中文字符）

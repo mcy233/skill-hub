@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>fetch-esports-assets · 技能展示</title>
+<style>
+:root{--bg:#0a0e17;--surface:#1a2235;--surface2:#243049;--blue:#4ea8de;--gold:#f0c040;--text:#e8eaf0;--muted:#8892a4;--border:#2a3548;--green:#5dcaa5;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:32px 20px}
+.wrap{max-width:860px;margin:0 auto}
+.header{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}
+.badge{display:inline-block;background:var(--surface2);color:var(--blue);font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+h1{font-size:26px;font-weight:600;margin-bottom:8px}
+h1 .gold{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:14px}
+h2{font-size:18px;font-weight:500;margin:32px 0 14px;color:var(--blue)}
+h3{font-size:14px;font-weight:500;margin:20px 0 8px;color:var(--gold)}
+p{margin-bottom:12px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+code{background:var(--surface2);color:var(--green);padding:2px 6px;border-radius:4px;font-family:"Consolas",monospace;font-size:13px}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;color:var(--text);padding:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.flow-step{background:var(--surface2);border:1px solid var(--blue);color:var(--text);padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;min-width:90px}
+.flow-arrow{color:var(--muted);font-size:18px}
+.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}
+.stat{text-align:center}
+.stat .num{font-size:28px;font-weight:600;color:var(--gold)}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:20px;color:var(--muted);font-size:12px}
+.back{display:inline-block;color:var(--blue);text-decoration:none;font-size:13px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../../gallery.html" class="back">← 返回技能画廊</a>
+  <div class="header">
+    <span class="badge">数据采集</span>
+    <h1>fetch-esports-<span class="gold">assets</span></h1>
+    <div class="subtitle">从 wanplus.cn 批量抓取电竞战队 Logo 和选手头像</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num">2→1</div><div class="lbl">合并两个爬虫脚本</div></div>
+    <div class="stat"><div class="num">session</div><div class="lbl">自动处理 cookie+token</div></div>
+    <div class="stat"><div class="num">分页</div><div class="lbl">自动翻页抓取</div></div>
+  </div>
+
+  <h2>解决什么痛点</h2>
+  <div class="card">
+    <p>新电竞游戏项目需要大量真实战队 Logo 和选手头像作为素材。手动从网站一个个保存费时费力，且容易漏人。</p>
+    <p>这个技能合并了 <code>fetch_all_teams.py</code>（抓数据）和 <code>download_wanplus_assets.py</code>（下图片），自动处理 session/cookie/gtk token 认证，分页抓取并下载全部资源，同时输出完整的映射 JSON。</p>
+  </div>
+
+  <h2>工作流程</h2>
+  <div class="flow">
+    <div class="flow-step">访问排名页<br><small>获取 cookie</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">计算 gtk<br><small>time33 哈希</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">分页抓战队<br><small>AJAX 接口</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">下载图片<br><small>Logo+头像</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">输出 mapping<br><small>JSON 映射</small></div>
+  </div>
+
+  <h2>快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target mygame/tools/esports-fetcher
+cp config.example.yml config.yml
+pip install -r requirements.txt
+
+python scripts/fetch_esports_assets.py --dry-run      # 预览
+python scripts/fetch_esports_assets.py                 # 全量抓取
+python scripts/fetch_esports_assets.py --teams-only    # 只抓数据不下图</code></pre>
+
+  <h2>核心特性</h2>
+  <div class="grid">
+    <div class="card"><h3>自动认证</h3><p>自动获取 session cookie 和 gtk token，无需手动处理。</p></div>
+    <div class="card"><h3>防封控制</h3><p>可配置请求间隔 <code>delay_seconds</code>，默认 0.5s。</p></div>
+    <div class="card"><h3>完整映射</h3><p>输出 JSON 含战队/选手 ID、名称、归属关系。</p></div>
+    <div class="card"><h3>灵活模式</h3><p>支持 <code>--teams-only</code> / <code>--assets-only</code> 分步执行。</p></div>
+  </div>
+
+  <div class="foot">技能路径: skills/fetch-esports-assets/ · 依赖: PyYAML · 语言: Python</div>
+</div>
+</body>
+</html>

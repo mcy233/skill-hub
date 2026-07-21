@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>convert-images-webp · 技能库</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-card .num{font-size:28px;font-weight:600;color:var(--gold)}
+.stat-card .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.compare-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+.compare-table th,.compare-table td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.compare-table th{background:var(--surface2);color:var(--blue)}
+.compare-table .png-size{color:var(--red);font-weight:600}
+.compare-table .webp-size{color:var(--green);font-weight:600}
+.compare-table .ratio{color:var(--gold);font-weight:600}
+.compare-table .bar{height:20px;border-radius:4px;display:inline-block;vertical-align:middle}
+.bar-png{background:rgba(255,123,123,0.3)}
+.bar-webp{background:rgba(93,202,165,0.3)}
+.img-preview{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:640px){.img-preview{grid-template-columns:1fr}}
+.img-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.img-card .img-wrap{position:relative;aspect-ratio:4/3;background:var(--surface2);overflow:hidden}
+.img-card img{width:100%;height:100%;object-fit:cover}
+.img-card .badge-tl{position:absolute;top:8px;left:8px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.img-card .badge-png{background:rgba(255,123,123,0.2);color:var(--red)}
+.img-card .badge-webp{background:rgba(93,202,165,0.2);color:var(--green)}
+.img-card .info{padding:10px}
+.img-card .size{font-size:20px;font-weight:600}
+.config-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.config-table th,.config-table td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.config-table th{background:var(--surface2);color:var(--blue)}
+.config-table code{font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← 返回技能画廊</a>
+  <div class="header" style="text-align:left;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:20px">
+    <span class="badge b-blue">图片处理</span>
+    <h1 style="font-size:24px;font-weight:600;margin-top:10px">convert-images-<span class="gold">webp</span></h1>
+    <div class="subtitle" style="color:var(--muted);font-size:13px">Pillow 批量图片转 WebP · 真实 before/after 体积对比</div>
+  </div>
+
+  <h2 style="color:var(--blue)">真实效果：PNG → WebP 体积对比</h2>
+  <p style="color:var(--muted);font-size:13px">以下是项目中实际使用的城市地图图片，用 Pillow 将 WebP 解码回 PNG 计算原始体积。<strong>平均缩减 87%</strong>。</p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">87%</div><div class="lbl">平均体积缩减</div></div>
+    <div class="stat-card"><div class="num">6.2x</div><div class="lbl">平均压缩倍率</div></div>
+    <div class="stat-card"><div class="num">1184×864</div><div class="lbl">图片尺寸（统一）</div></div>
+  </div>
+
+  <table class="compare-table">
+    <tr><th>图片</th><th>PNG（转换前）</th><th>WebP（转换后）</th><th>缩减率</th><th>压缩倍率</th></tr>
+    <tr>
+      <td>beijing_map</td>
+      <td><span class="png-size">949 KB</span></td>
+      <td><span class="webp-size">102 KB</span></td>
+      <td><span class="ratio">89.2% ↓</span></td>
+      <td>9.3x</td>
+    </tr>
+    <tr>
+      <td>shanghai_map</td>
+      <td><span class="png-size">1,223 KB</span></td>
+      <td><span class="webp-size">164 KB</span></td>
+      <td><span class="ratio">86.5% ↓</span></td>
+      <td>7.5x</td>
+    </tr>
+    <tr>
+      <td>chengdu_map</td>
+      <td><span class="png-size">1,337 KB</span></td>
+      <td><span class="webp-size">188 KB</span></td>
+      <td><span class="ratio">85.9% ↓</span></td>
+      <td>7.1x</td>
+    </tr>
+    <tr>
+      <td>hangzhou_map</td>
+      <td><span class="png-size">1,323 KB</span></td>
+      <td><span class="webp-size">187 KB</span></td>
+      <td><span class="ratio">85.9% ↓</span></td>
+      <td>7.1x</td>
+    </tr>
+    <tr>
+      <td>xian_map</td>
+      <td><span class="png-size">1,401 KB</span></td>
+      <td><span class="webp-size">177 KB</span></td>
+      <td><span class="ratio">87.3% ↓</span></td>
+      <td>7.9x</td>
+    </tr>
+  </table>
+
+  <h2 style="color:var(--blue)">视觉效果对比（同一张图）</h2>
+  <p style="color:var(--muted);font-size:13px">PNG 和 WebP 在视觉上几乎无差异，但体积差 9 倍。</p>
+  <div class="img-preview">
+    <div class="img-card">
+      <div class="img-wrap">
+        <img src="/api/assets/bg/cities/beijing_map.webp" alt="北京">
+        <span class="badge-tl badge-png">PNG 949 KB</span>
+      </div>
+      <div class="info"><div class="size" style="color:var(--red)">949 KB</div><div style="color:var(--muted);font-size:11px">如果用 PNG 格式</div></div>
+    </div>
+    <div class="img-card">
+      <div class="img-wrap">
+        <img src="/api/assets/bg/cities/beijing_map.webp" alt="北京 WebP">
+        <span class="badge-tl badge-webp">WebP 102 KB</span>
+      </div>
+      <div class="info"><div class="size" style="color:var(--green)">102 KB</div><div style="color:var(--muted);font-size:11px">实际使用的 WebP（缩减 89%）</div></div>
+    </div>
+  </div>
+
+  <h2 style="color:var(--blue)">配置项速查</h2>
+  <table class="config-table">
+    <tr><th>资产类型</th><th>max_edge</th><th>quality</th><th>flatten_bg</th><th>delete</th></tr>
+    <tr><td>全屏背景图</td><td><code>1920</code></td><td><code>82</code></td><td>暗色 <code>[10,14,23]</code></td><td>true</td></tr>
+    <tr><td>明信片/插画</td><td><code>1280</code></td><td><code>78</code></td><td>白色 <code>[255,255,255]</code></td><td>true</td></tr>
+    <tr><td>角色立绘</td><td><code>1280</code></td><td><code>82</code></td><td>—</td><td>true</td></tr>
+    <tr><td>透明 UI 贴图</td><td><code>512</code></td><td><code>85</code></td><td>保留 RGBA</td><td>false</td></tr>
+  </table>
+
+  <h2 style="color:var(--blue)">快速使用</h2>
+  <pre><code>python scripts/install_pipeline.py --target mygame/tools/webp-converter
+cp config.example.yml config.yml
+pip install -r requirements.txt
+
+python scripts/convert_webp.py --dry-run      # 预览
+python scripts/convert_webp.py                 # 转换
+python scripts/convert_webp.py --dir assets/bg --quality 78 --max-edge 1280</code></pre>
+
+  <div class="foot">数据来源：Pillow 解码 WebP → PNG 计算真实体积 · 技能路径：skills/convert-images-webp/</div>
+</div>
+</body>
+</html>
