@@ -39,7 +39,7 @@ const HUIYUN_API_KEY = process.env.HUIYUN_API_KEY || process.env.OPENROUTER_API_
 const HUIYUN_API_URL = process.env.HUIYUN_API_URL || 'https://zgc.apihy.com/v1';
 const HUIYUN_DEFAULT_MODEL = process.env.HUIYUN_DEFAULT_MODEL || 'gemini-2.5-flash-image';
 const HUB_PROXY_PASSWORD = process.env.HUB_PROXY_PASSWORD || '';
-const LIBTV_BIN = path.join(process.env.USERPROFILE || process.env.HOME || '', '.libtv', 'libtv.exe');
+const LIBTV_BIN = path.join(process.env.USERPROFILE || process.env.HOME || '', '.libtv', process.platform === 'win32' ? 'libtv.exe' : 'libtv');
 const DATA_DIR = path.join(HUB_ROOT, 'data');
 const GENERATED_BGM_DIR = path.join(DATA_DIR, 'audio', 'bgm');
 const SFX_PIPELINE_DIR = path.join(TOOLS_DIR, 'sfx-pipeline');
@@ -266,7 +266,7 @@ async function handleGenerateImages(req, res) {
     try {
       console.log(`[image] job ${jobId} spawning python...`);
       const pyScript = path.join(HUB_ROOT, 'tools', 'huiyun_generate.py');
-      const pyBin = process.env.PYTHON || 'D:/softapp/anaconda/python.exe';
+      const pyBin = process.env.PYTHON || 'python';
       const reqFile = path.join(tmpdir(), `hub_req_${Date.now()}.json`);
       const imgDir = path.join(DATA_DIR, 'images');
       await mkdir(imgDir, { recursive: true });

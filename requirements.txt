@@ -1,0 +1,27 @@
+# Skill Hub — Python dependencies (for the generation/processing skills)
+# Install with:  pip install -r requirements.txt
+#
+# The Node server itself (server.mjs) has ZERO dependencies and needs no npm install.
+# These packages are only required by the Python skill scripts under skills/ and tools/.
+
+# HTTP client — image generation proxy, SFX generation, model tests
+requests>=2.31.0
+
+# YAML config parsing — prompts.yml / providers.yml / style-bible.yml / config.yml
+PyYAML>=6.0.1
+
+# Image processing — WebP conversion, image optimization, sprite demo
+Pillow>=10.0.0
+
+# Sprite animation — video frame extraction / matting
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# Submission document builder (build-submission-docx skill)
+python-docx>=1.1.0
+
+# NOTE: FFmpeg is also required for audio post-processing (SFX/BGM mastering).
+# It is a native binary, not a pip package. Install separately and put it on PATH:
+#   Windows: winget install Gyan.FFmpeg   (or download from https://ffmpeg.org/)
+#   macOS:   brew install ffmpeg
+#   Linux:   sudo apt install ffmpeg
